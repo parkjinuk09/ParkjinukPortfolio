@@ -1,16 +1,20 @@
 import { PAGE_GUTTER } from "@/components/layout/container";
 import { Reveal } from "@/components/motion/reveal";
 import { getAchievements } from "@/features/achievements/queries";
-import type { Activity, Award } from "@/features/achievements/types";
+import type { Achievements, Activity, Award } from "@/features/achievements/types";
+import type { Locale } from "@/i18n/locales";
+import { getUiText, type UiText } from "@/i18n/ui";
 
-function AwardsTable({ awards }: { awards: Award[] }) {
+type AchievementsText = UiText["achievements"];
+
+function AwardsTable({ awards, text }: { awards: Award[]; text: AchievementsText }) {
   return (
     <table className="block w-full text-left text-sm md:table md:min-w-[560px]">
       <thead className="hidden md:table-header-group">
         <tr className="border-b border-zinc-50/20 text-xs text-zinc-500">
-          <th scope="col" className="w-36 py-3 pr-4 font-normal">시기</th>
-          <th scope="col" className="py-3 pr-4 font-normal">수상 내역</th>
-          <th scope="col" className="w-36 py-3 font-normal">프로젝트 / 활동</th>
+          <th scope="col" className="w-36 py-3 pr-4 font-normal">{text.period}</th>
+          <th scope="col" className="py-3 pr-4 font-normal">{text.award}</th>
+          <th scope="col" className="w-36 py-3 font-normal">{text.project}</th>
         </tr>
       </thead>
       <tbody className="block md:table-row-group">
@@ -26,14 +30,14 @@ function AwardsTable({ awards }: { awards: Award[] }) {
   );
 }
 
-function ActivitiesTable({ activities }: { activities: Activity[] }) {
+function ActivitiesTable({ activities, text }: { activities: Activity[]; text: AchievementsText }) {
   return (
     <table className="block w-full text-left text-sm md:table md:min-w-[560px]">
       <thead className="hidden md:table-header-group">
         <tr className="border-b border-zinc-50/20 text-xs text-zinc-500">
-          <th scope="col" className="w-36 py-3 pr-4 font-normal">시기</th>
-          <th scope="col" className="w-32 py-3 pr-4 font-normal">분류</th>
-          <th scope="col" className="py-3 font-normal">활동</th>
+          <th scope="col" className="w-36 py-3 pr-4 font-normal">{text.period}</th>
+          <th scope="col" className="w-32 py-3 pr-4 font-normal">{text.category}</th>
+          <th scope="col" className="py-3 font-normal">{text.activity}</th>
         </tr>
       </thead>
       <tbody className="block md:table-row-group">
@@ -54,46 +58,53 @@ function EmptyRow({ message }: { message: string }) {
 }
 
 /** 수상·활동(P07). 휴대폰에서는 표를 행마다 세로로 쌓아 가로 스크롤 없이 읽히게 한다. Supabase에서 조회하며, 조회 실패와 빈 목록을 각각 다른 문구로 안내한다. */
-export async function AchievementsSection() {
-  const result = await getAchievements();
+interface AchievementsSectionProps {
+  locale: Locale;
+  /** 언어별 번역본. 있으면 DB 대신 이것을 보여준다(DB에는 한국어만 있다). */
+  translated?: Achievements;
+}
+
+export async function AchievementsSection({ locale, translated }: AchievementsSectionProps) {
+  const text = getUiText(locale).achievements;
+  const result = translated ? ({ status: "ok", data: translated } as const) : await getAchievements();
 
   return (
     <section id="awards">
       <div className={`${PAGE_GUTTER} py-20 md:py-21`}>
         <Reveal className="mb-16">
           <h2 className="mb-4 font-display text-3xl leading-relaxed font-semibold text-zinc-50">Awards &amp; Activities</h2>
-          <p className="max-w-[600px] leading-relaxed text-zinc-400">교내 수상·활동과 해외 견학·교류를 한곳에 정리했습니다</p>
+          <p className="max-w-[600px] leading-relaxed text-zinc-400">{text.description}</p>
         </Reveal>
 
         {result.status === "error" ? (
           <Reveal>
             <p role="status" className="rounded-lg border border-zinc-50/10 px-6 py-10 text-center text-sm text-zinc-400">
-              수상 · 활동 목록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.
+              {text.loadError}
             </p>
           </Reveal>
         ) : (
           <div className="space-y-20">
             <div>
               <Reveal>
-                <h3 className="mb-6 text-xl font-semibold text-zinc-100">수상</h3>
+                <h3 className="mb-6 text-xl font-semibold text-zinc-100">{text.awards}</h3>
               </Reveal>
               <Reveal delay={80} className="overflow-x-auto">
                 {result.data.awards.length > 0 ? (
-                  <AwardsTable awards={result.data.awards} />
+                  <AwardsTable awards={result.data.awards} text={text} />
                 ) : (
-                  <EmptyRow message="등록된 수상 내역이 없습니다." />
+                  <EmptyRow message={text.noAwards} />
                 )}
               </Reveal>
             </div>
             <div>
               <Reveal>
-                <h3 className="mb-6 text-xl font-semibold text-zinc-100">교내·대외 활동 및 해외 경험</h3>
+                <h3 className="mb-6 text-xl font-semibold text-zinc-100">{text.activities}</h3>
               </Reveal>
               <Reveal delay={80} className="overflow-x-auto">
                 {result.data.activities.length > 0 ? (
-                  <ActivitiesTable activities={result.data.activities} />
+                  <ActivitiesTable activities={result.data.activities} text={text} />
                 ) : (
-                  <EmptyRow message="등록된 활동이 없습니다." />
+                  <EmptyRow message={text.noActivities} />
                 )}
               </Reveal>
             </div>

@@ -4,8 +4,11 @@ import { useEffect, useState } from "react";
 
 import { SocialLinks } from "@/components/ui/social-links";
 import type { SocialLink } from "@/content/types";
+import type { Locale } from "@/i18n/locales";
+import { getUiText } from "@/i18n/ui";
 
 import { PAGE_GUTTER } from "./container";
+import { LanguageSwitch } from "./language-switch";
 import { MobileMenu } from "./mobile-menu";
 
 /** 표지 섹션의 id. 페이지 맨 위로 이동하는 링크의 대상이기도 하다. */
@@ -20,6 +23,9 @@ export interface NavItem {
 }
 
 interface SiteHeaderProps {
+  locale: Locale;
+  /** 언어 접두사를 뺀 현재 페이지 경로. 한/영 전환이 같은 페이지의 다른 언어 주소를 만든다. */
+  path: string;
   title: string;
   items: NavItem[];
   socials: SocialLink[];
@@ -31,7 +37,8 @@ interface SiteHeaderProps {
  * 상단 고정 헤더 (참고 사이트 구성: 로고 · 흐린 텍스트 메뉴 · 오른쪽 아이콘 버튼).
  * 현재 보고 있는 섹션의 메뉴는 불투명하게 표시한다.
  */
-export function SiteHeader({ title, items, socials, linkPrefix = "" }: SiteHeaderProps) {
+export function SiteHeader({ locale, path, title, items, socials, linkPrefix = "" }: SiteHeaderProps) {
+  const text = getUiText(locale).header;
   const [activeAnchor, setActiveAnchor] = useState<string | null>(null);
   const [isSolid, setIsSolid] = useState(false);
 
@@ -74,7 +81,7 @@ export function SiteHeader({ title, items, socials, linkPrefix = "" }: SiteHeade
           {title}
         </a>
 
-        <nav aria-label="섹션 이동" className="hidden min-w-0 flex-1 overflow-x-auto md:block">
+        <nav aria-label={text.sectionNav} className="hidden min-w-0 flex-1 overflow-x-auto md:block">
           <ul className="flex items-center gap-8 text-sm whitespace-nowrap">
             {items.map((item) => {
               const isActive = activeAnchor === item.anchor;
@@ -93,12 +100,15 @@ export function SiteHeader({ title, items, socials, linkPrefix = "" }: SiteHeade
           </ul>
         </nav>
 
-        <div className="hidden shrink-0 lg:block">
-          <SocialLinks links={socials} />
-        </div>
-
-        <div className="ml-auto md:hidden">
-          <MobileMenu items={items} socials={socials} linkPrefix={linkPrefix} />
+        {/* 언어 전환은 휴대폰에서도 메뉴를 열지 않고 바로 누를 수 있게 헤더에 항상 둔다. */}
+        <div className="ml-auto flex shrink-0 items-center gap-6 md:ml-0">
+          <LanguageSwitch locale={locale} path={path} />
+          <div className="hidden lg:block">
+            <SocialLinks links={socials} />
+          </div>
+          <div className="md:hidden">
+            <MobileMenu locale={locale} items={items} socials={socials} linkPrefix={linkPrefix} />
+          </div>
         </div>
       </div>
     </header>

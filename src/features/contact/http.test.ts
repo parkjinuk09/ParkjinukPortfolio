@@ -70,6 +70,20 @@ describe("POST /api/contact", () => {
     expect(save).not.toHaveBeenCalled();
   });
 
+  it("Accept-Language가 영어면 오류 문구를 영어로 돌려준다", async () => {
+    const save = vi.fn<SaveContactMessage>();
+
+    const response = await handleContactRequest(jsonRequest({ ...validBody, message: "short" }, { "accept-language": "en" }), {
+      saveContactMessage: save,
+    });
+
+    expect(response.status).toBe(400);
+    const body = await response.json();
+    expect(body.error.code).toBe("VALIDATION_FAILED");
+    expect(body.error.message).toBe("Please check your input.");
+    expect(body.error.fieldErrors.message).toBe("Message must be at least 10 characters.");
+  });
+
   it("idempotencyKey가 UUID가 아니면 400을 반환한다", async () => {
     const response = await handleContactRequest(jsonRequest({ ...validBody, idempotencyKey: "abc" }), {
       saveContactMessage: vi.fn<SaveContactMessage>(),

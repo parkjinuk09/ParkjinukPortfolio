@@ -2,13 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import type { Locale } from "@/i18n/locales";
+import { getUiText } from "@/i18n/ui";
+
 import { ContactForm } from "./contact-form";
 
 /**
  * 참고 사이트의 "응원 메세지 남기기" 팝업과 같은 방식으로 연락 폼을 띄운다.
  * Esc 키와 배경 클릭으로 닫히고, 열려 있는 동안 페이지 스크롤을 막는다.
  */
-export function ContactPopup() {
+export function ContactPopup({ locale }: { locale: Locale }) {
+  const text = getUiText(locale).contact;
   const [isOpen, setIsOpen] = useState(false);
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -45,7 +49,7 @@ export function ContactPopup() {
         onClick={() => setIsOpen(true)}
         className="flex items-center gap-2 border border-zinc-50/15 p-4 px-6 text-base text-zinc-50 transition-colors hover:border-zinc-50/50"
       >
-        메시지 남기기
+        {text.leaveMessage}
         <span aria-hidden>›</span>
       </button>
 
@@ -60,18 +64,18 @@ export function ContactPopup() {
             className="popup-panel fixed top-1/2 left-1/2 z-[110] max-h-[90dvh] w-[95%] max-w-[480px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-zinc-50/10 bg-surface p-6 md:p-8"
           >
             <h3 id="contact-popup-title" className="text-lg font-semibold text-zinc-50">
-              메시지 남기기
+              {text.leaveMessage}
             </h3>
-            <p className="mt-2 text-sm text-zinc-400">남겨 주신 이메일로 답장드리겠습니다.</p>
+            <p className="mt-2 text-sm text-zinc-400">{text.replyNote}</p>
             <div className="mt-6">
-              <ContactForm />
+              <ContactForm locale={locale} />
             </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               className="mt-6 w-full p-3 text-center text-sm text-zinc-400 transition-colors hover:text-zinc-50"
             >
-              닫기
+              {text.close}
             </button>
           </div>
         </>

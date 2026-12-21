@@ -3,7 +3,9 @@
 import { useRef, useState, type FormEvent } from "react";
 
 import { sendContactMessage } from "@/features/contact/client";
-import { CONTACT_LIMITS, contactMessageSchema, toFieldErrors, type ContactFieldErrors } from "@/features/contact/schema";
+import { CONTACT_LIMITS, createContactMessageSchema, toFieldErrors, type ContactFieldErrors } from "@/features/contact/schema";
+import type { Locale } from "@/i18n/locales";
+import { getUiText } from "@/i18n/ui";
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
 
@@ -27,7 +29,8 @@ function FieldError({ id, message }: { id: string; message?: string }) {
  * 서버에 이미 저장된 경우에도 중복 저장되지 않게 한다. 전송에 성공하면 비워서 다음 메시지가 새 키를 받게 한다.
  * (렌더링 중에 무작위 값을 만들면 정적 프리렌더 결과에 고정되므로 이벤트 핸들러에서 발급한다.)
  */
-export function ContactForm() {
+export function ContactForm({ locale }: { locale: Locale }) {
+  const text = getUiText(locale).contact;
   const idempotencyKeyRef = useRef<string | null>(null);
   const [status, setStatus] = useState<FormStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -51,7 +54,7 @@ export function ContactForm() {
     };
 
     // 서버와 같은 스키마로 먼저 검사해 불필요한 요청을 줄인다. 최종 검증은 서버가 다시 한다.
-    const parsed = contactMessageSchema.safeParse(payload);
+    const parsed = createContactMessageSchema(locale).safeParse(payload);
     if (!parsed.success) {
       setFieldErrors(toFieldErrors(parsed.error));
       setStatus("idle");
@@ -62,7 +65,7 @@ export function ContactForm() {
     setErrorMessage(null);
     setStatus("submitting");
 
-    const outcome = await sendContactMessage(payload);
+    const outcome = await sendContactMessage(payload, locale);
     if (outcome.ok) {
       form.reset();
       idempotencyKeyRef.current = null;
@@ -79,7 +82,7 @@ export function ContactForm() {
     <form onSubmit={handleSubmit} noValidate className="space-y-6" aria-describedby="contact-form-status">
       <div className="grid gap-6 md:grid-cols-2">
         <label className="block text-sm font-semibold text-fg">
-          이름
+          {text.name}
           <input
             name="name"
             autoComplete="name"
@@ -91,7 +94,7 @@ export function ContactForm() {
           <FieldError id="contact-name-error" message={fieldErrors.name} />
         </label>
         <label className="block text-sm font-semibold text-fg">
-          이메일
+          {text.email}
           <input
             name="email"
             type="email"
@@ -106,12 +109,12 @@ export function ContactForm() {
       </div>
 
       <label className="block text-sm font-semibold text-fg">
-        메시지
+        {text.message}
         <textarea
           name="message"
           rows={6}
           maxLength={CONTACT_LIMITS.messageMax}
-          placeholder={`${CONTACT_LIMITS.messageMin}자 이상 입력해 주세요.`}
+          placeholder={text.messagePlaceholder(CONTACT_LIMITS.messageMin)}
           aria-invalid={Boolean(fieldErrors.message)}
           aria-describedby="contact-message-error"
           className={`${inputClassName} resize-y ${fieldErrors.message ? "border-pink" : "border-line"}`}
@@ -129,7 +132,7 @@ export function ContactForm() {
 
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <p id="contact-form-status" role="status" aria-live="polite" className="text-sm">
-          {status === "success" && <span className="text-mint">메시지를 보냈습니다. 확인 후 이메일로 답장드리겠습니다.</span>}
+          {status === "success" && <span className="text-mint">{text.sent}</span>}
           {status === "error" && errorMessage && <span className="text-pink">{errorMessage}</span>}
         </p>
         <button
@@ -137,7 +140,7 @@ export function ContactForm() {
           disabled={status === "submitting"}
           className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-fg px-7 py-3 text-sm font-semibold text-charcoal transition-colors duration-300 hover:bg-mint disabled:cursor-wait disabled:opacity-60"
         >
-          {status === "submitting" ? "보내는 중…" : "메시지 보내기"}
+          {status === "submitting" ? text.sending : text.send}
           <span aria-hidden className="transition-transform duration-500 ease-out-expo group-hover:translate-x-1">
             →
           </span>

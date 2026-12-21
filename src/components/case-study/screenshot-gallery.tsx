@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useState } from "react";
 
 import type { Screenshot } from "@/content/case-study-types";
+import type { Locale } from "@/i18n/locales";
+import { getUiText } from "@/i18n/ui";
 
 function ChevronIcon({ direction }: { direction: "left" | "right" }) {
   return (
@@ -18,7 +20,9 @@ function ChevronIcon({ direction }: { direction: "left" | "right" }) {
  * 끝에서 다음을 누르면 처음으로 돌아간다. 상자 높이는 첫 화면 비율로 고정해, 넘길 때 아래 내용이 들썩이지 않게 한다.
  * 화면이 하나뿐이면 화살표 없이 이미지만 보여준다.
  */
-export function ScreenshotGallery({ screenshots }: { screenshots: Screenshot[] }) {
+/** 서버에서 함수가 든 문구 사전을 넘길 수 없으므로(클라이언트 경계) 언어만 받아 여기서 사전을 꺼낸다. */
+export function ScreenshotGallery({ screenshots, locale }: { screenshots: Screenshot[]; locale: Locale }) {
+  const text = getUiText(locale).caseStudy;
   const [currentIndex, setCurrentIndex] = useState(0);
   const total = screenshots.length;
   const first = screenshots[0];
@@ -28,7 +32,7 @@ export function ScreenshotGallery({ screenshots }: { screenshots: Screenshot[] }
   const hasMany = total > 1;
 
   return (
-    <div aria-roledescription={hasMany ? "carousel" : undefined} aria-label="프로젝트 화면">
+    <div aria-roledescription={hasMany ? "carousel" : undefined} aria-label={text.gallery}>
       <div
         className="group relative overflow-hidden rounded-md border border-line bg-white"
         style={{ aspectRatio: `${first.width} / ${first.height}` }}
@@ -53,7 +57,7 @@ export function ScreenshotGallery({ screenshots }: { screenshots: Screenshot[] }
                 key={direction}
                 type="button"
                 onClick={() => goTo(currentIndex + (direction === "left" ? -1 : 1))}
-                aria-label={direction === "left" ? "이전 화면" : "다음 화면"}
+                aria-label={direction === "left" ? text.previousScreen : text.nextScreen}
                 className={`absolute top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-zinc-900/70 text-zinc-50 backdrop-blur transition-opacity hover:bg-zinc-900/90 focus-visible:opacity-100 md:h-12 md:w-12 md:opacity-0 md:group-hover:opacity-100 ${
                   direction === "left" ? "left-2 md:left-4" : "right-2 md:right-4"
                 }`}
@@ -74,7 +78,7 @@ export function ScreenshotGallery({ screenshots }: { screenshots: Screenshot[] }
                 key={shot.src}
                 type="button"
                 onClick={() => goTo(index)}
-                aria-label={`${index + 1}번째 화면 보기`}
+                aria-label={text.showScreen(index + 1)}
                 aria-current={index === currentIndex}
                 className={`h-1.5 rounded-full transition-all ${index === currentIndex ? "w-5 bg-mint" : "w-1.5 bg-zinc-600 hover:bg-zinc-400"}`}
               />
