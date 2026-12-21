@@ -503,14 +503,38 @@ const aiTodo: CaseStudy = {
 
 /**
  * TTL Advisor: 사용자가 정리한 프로젝트 설명(2026.12.21) 기준. 자료에 없는 수치는 넣지 않는다.
- * 공개 배포와 화면 캡처가 아직 없어 화면 영역은 비워 둔다.
+ * 화면은 사용자가 로컬에서 찍어 보낸 캡처(2026.12.21)를 테두리 · 둥근 모서리만 잘라 쓴다.
  */
 const ttlAdvisor: CaseStudy = {
   slug: "ttl-advisor",
   order: "04",
   name: "TTL Advisor",
   summary: "API 액세스 로그를 올리면 엔드포인트별 Redis 캐시 TTL을 시뮬레이션으로 추천하는 웹 서비스입니다",
-  screenshotLabel: "",
+  screenshotLabel: "첫 화면 — 예시 데이터로 보는 엔드포인트별 추천 TTL과 히트율 곡선",
+  screenshotSrc: "/images/project-ttl-advisor-landing.webp",
+  screenshotWidth: 1600,
+  screenshotHeight: 960,
+  extraScreenshots: [
+    {
+      src: "/images/project-ttl-advisor-analysis.webp",
+      width: 1600,
+      height: 960,
+      label: "분석 결과 — 엔드포인트별 판정 · 추천 TTL과 YAML · JSON 설정 내보내기",
+    },
+    {
+      src: "/images/project-ttl-advisor-project.webp",
+      width: 1600,
+      height: 960,
+      label: "프로젝트 — 업로드한 로그 요약과 최근 업로드",
+    },
+    {
+      src: "/images/project-ttl-advisor-login.webp",
+      width: 1600,
+      height: 960,
+      label: "로그인 — 세션 기반 이메일 로그인",
+    },
+  ],
+  logoSrc: "/images/project-ttl-advisor-logo.webp",
   service: {
     title: "감으로 정하던 캐시 TTL을 실제 로그로 정하는 서비스",
     description:
