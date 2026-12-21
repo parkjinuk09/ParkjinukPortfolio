@@ -308,7 +308,7 @@ const focusOn: CaseStudy = {
  */
 const aiTodo: CaseStudy = {
   slug: "ai-todo",
-  order: "04",
+  order: "05",
   name: "AI Todo Assistant",
   summary: "말로 할 일을 추가 · 수정 · 완료하는 개인용 AI 비서입니다. 내 맥의 로컬 AI 모델로 외부 API 키 없이 동작합니다",
   screenshotLabel: "AI Todo Assistant 할 일 화면 — 오늘 · 다가오는 일 자동 분류",
@@ -502,11 +502,216 @@ const aiTodo: CaseStudy = {
 };
 
 /**
+ * TTL Advisor: 사용자가 정리한 프로젝트 설명(2026.12.21) 기준. 자료에 없는 수치는 넣지 않는다.
+ * 공개 배포와 화면 캡처가 아직 없어 화면 영역은 비워 둔다.
+ */
+const ttlAdvisor: CaseStudy = {
+  slug: "ttl-advisor",
+  order: "04",
+  name: "TTL Advisor",
+  summary: "API 액세스 로그를 올리면 엔드포인트별 Redis 캐시 TTL을 시뮬레이션으로 추천하는 웹 서비스입니다",
+  screenshotLabel: "",
+  service: {
+    title: "감으로 정하던 캐시 TTL을 실제 로그로 정하는 서비스",
+    description:
+      "TTL이 너무 짧으면 히트율이 낮고, 너무 길면 오래된(stale) 데이터를 줍니다. 요청 빈도는 캐시할 가치를, 데이터 변경 주기는 TTL 상한을 정한다는 관점으로, 로그를 TTL 후보 12개(1초 ~ 1일)마다 재생해 히트율 · stale 비율 · 절감 시간 · 메모리를 계산하고 추천합니다. 기획부터 배포 구성까지 혼자 진행했고, 공개 배포는 아직 없어 docker compose 한 번으로 실행합니다.",
+    link: { label: "github.com/TTL-ADVISOR", href: "https://github.com/TTL-ADVISOR" },
+  },
+  period: "2026.11.23 ~ 12.16",
+  periodNote: "v1 릴리스(dev → main 머지)",
+  stack: [
+    {
+      title: "백엔드",
+      items: [
+        { name: "Java 21" },
+        { name: "Spring Boot 4.1" },
+        { name: "Spring Data JPA + JdbcTemplate" },
+        { name: "Flyway" },
+        { name: "Spring Security (세션)" },
+        { name: "Spring Session JDBC" },
+        { name: "OAuth2 (Google · GitHub)" },
+        { name: "MySQL 8.4" },
+      ],
+    },
+    {
+      title: "프론트엔드",
+      items: [{ name: "React 19" }, { name: "TypeScript" }, { name: "Vite" }, { name: "TanStack Query" }, { name: "SVG 직접 그린 차트" }],
+    },
+    {
+      title: "테스트 · 인프라",
+      items: [
+        { name: "JUnit" },
+        { name: "MockMvc" },
+        { name: "Testcontainers (MySQL)" },
+        { name: "Vitest · MSW" },
+        { name: "Docker 멀티스테이지" },
+        { name: "docker compose" },
+        { name: "nginx" },
+      ],
+    },
+  ],
+  team: { type: "개인 프로젝트", role: "기획 · 설계 · 백엔드 · 프론트 · 배포 구성" },
+  roles: [
+    {
+      title: "설계",
+      items: [
+        "ERD · API 명세 · 설계 문서(DESIGN · API · ROADMAP)를 먼저 작성",
+        "구현 전 자체 리뷰로 설계 결함 11개 수정",
+        "Flyway V1~V5 마이그레이션, 소유권 추가는 3단계로 나눠 기존 데이터 보존",
+      ],
+    },
+    {
+      title: "Backend",
+      items: [
+        "업로드 → JSON Lines 파싱 → 1,000행 배치 insert (비동기)",
+        "로그 재생 TTL 시뮬레이터 · 추천기 (DB · 스프링에 의존하지 않는 순수 클래스)",
+        "세션 로그인 · CSRF · Google · GitHub OAuth2, 남의 리소스는 404",
+        "경로 정규화(/users/123 → /users/:id), 사용자 커스텀 패턴 우선",
+      ],
+    },
+    {
+      title: "개발 방식",
+      items: [
+        "이슈 단위(백엔드 B1~B18 · 프론트 F1~F9), 마일스톤 M1~M5",
+        "dev 통합 브랜치로 스택 PR 16개를 합쳐 검증 후 머지",
+        "Claude Code · Codex로 구현 · 리뷰, 설계 · 규칙 결정과 검증은 직접",
+      ],
+    },
+  ],
+  results: {
+    condition: "자체 로그 생성기(loggen)로 만든 로그 · 통합 환경 · v1 머지 기준",
+    metrics: [
+      { label: "20만 줄(24.7MB) 업로드", after: "0.2초 접수 · 약 6초 저장", change: "초당 약 3만 3천 줄" },
+      { label: "65만 줄(92MB) 처리", after: "업로드 · 파싱 8.7초 + 분석 2.1초" },
+      { label: "100만 줄 분석 계산", after: "3~6초", change: "힙 512MB · DB 제외" },
+      { label: "정답 시나리오", after: "4개 판정 · TTL 모두 일치" },
+      { label: "테스트", after: "백엔드 320 · 프론트 154 · 로그 생성기 31" },
+    ],
+  },
+  architecture: {
+    description:
+      "TTL Advisor 시스템 아키텍처: 브라우저(React)가 nginx를 거쳐 Spring Boot API로 요청하고, Spring Boot는 MySQL에 로그와 분석 결과를 저장하며 Google · GitHub OAuth2로 소셜 로그인을 처리한다. nginx · Spring Boot · MySQL은 docker compose 한 번으로 함께 실행된다.",
+    viewBox: [1000, 540],
+    groups: [{ label: "docker compose", icon: "docker", at: [220, 40], size: [540, 470] }],
+    nodes: [
+      { id: "browser", at: [100, 200], icon: "react", label: "브라우저 (React)", caption: "오래 걸리는 작업은 1초 간격 폴링" },
+      { id: "nginx", at: [360, 200], icon: "nginx", label: "nginx", caption: "정적 서빙 · /api 프록시" },
+      { id: "spring", at: [620, 200], icon: "spring", label: "API 서버 (Spring Boot)", caption: "auth · ingest · analysis" },
+      { id: "mysql", at: [620, 420], icon: "mysql", label: "MySQL 8.4", caption: "로그 · 분석 결과 · 세션" },
+      { id: "oauth", at: [890, 200], icon: "github", label: "OAuth2", caption: "Google · GitHub" },
+    ],
+    edges: [
+      { from: "browser", to: "nginx" },
+      { from: "nginx", to: "spring" },
+      { from: "spring", to: "mysql" },
+      { from: "spring", to: "oauth" },
+    ],
+    notes: [
+      [
+        "프론트와 API가 ",
+        { strong: "nginx 프록시로 같은 도메인" },
+        "이라 JWT 대신 HttpOnly 쿠키 세션을 쓰고, CSRF(쿠키 → 헤더)를 함께 설계했습니다. 로그아웃 · 강제 만료가 세션 삭제 한 번으로 끝납니다.",
+      ],
+      [
+        "업로드 · 분석처럼 오래 걸리는 작업은 ",
+        { strong: "202로 바로 응답" },
+        "하고, 프론트가 1초 간격으로 상태를 확인합니다.",
+      ],
+      [
+        "핵심 로직(",
+        { strong: "PathNormalizer · TtlSimulator · TtlRecommender · LogAnalyzer" },
+        ")은 DB · 스프링에 의존하지 않는 순수 클래스라 단위 테스트로 따로 검증합니다.",
+      ],
+      [
+        "프로젝트를 지울 때 수백만 행이 한 트랜잭션에서 연쇄 삭제되지 않도록 ",
+        { strong: "request_log FK에만 CASCADE를 두지 않고" },
+        " 1만 건씩 배치 삭제합니다.",
+      ],
+    ],
+  },
+  designDecision: {
+    title: "설계 결정 — 로그는 한 번만 읽고, 후보 12개를 동시에 재생",
+    description:
+      "100만 줄 로그에 TTL 후보 12개를 각각 돌리면 DB를 12번 읽게 됩니다.",
+    flowInputs: [{ title: "액세스 로그", lines: ["엔드포인트별", "요청 · 쓰기 기록"] }],
+    flowConnectorLabel: "한 번 읽기",
+    flow: [
+      { title: "후보 12개 동시 재생", lines: ["1초 ~ 1일 후보마다", "캐시 상태를 함께 갱신"], highlighted: true },
+      { title: "지연 삭제", lines: ["쓰기로 지운 항목은", "만료 큐에서 꺼낼 때 버림"] },
+      { title: "추천", lines: ["허용 staleness · stale 1% 이하 후보 중", "최대 히트율 90%에 닿는 가장 작은 TTL"] },
+    ],
+    notes: [
+      "최대 히트율을 전체 후보에서 재면, stale이 커서 쓸 수 없는 긴 TTL이 기준이 돼 추천이 왜곡됩니다. 그래서 먼저 거른 뒤 남은 후보 안에서 기준을 잡습니다.",
+      "검증: 무작위 요청 2,000개를 \"매번 캐시 전체를 훑는 단순 구현\"과 비교하는 테스트, 시드를 고정한 로그 생성기로 만든 정답 시나리오 4개(같은 시드면 같은 출력).",
+      "결과: product-detail CACHE 300초(히트율 71%), cart DONT_CACHE(7%), categories CACHE 6시간(94%), search INSUFFICIENT_DATA — 모두 정답 범위 안.",
+    ],
+  },
+  troubleshooting: [
+    {
+      number: "01",
+      title: "정책을 동시에 저장하면 500 에러가 났습니다",
+      paragraphs: [
+        ["엔드포인트 정책을 잠금 없이 ", { strong: "16번 동시에 일괄 저장" }, "하자 교착 상태와 중복 키 오류로 500이 났습니다."],
+        ["같은 프로젝트의 정책을 바꾸는 요청들이 ", { strong: "동시에 실행되며 서로 겹친 것" }, "이 원인이었습니다."],
+        [
+          "저장 전에 ",
+          { strong: "프로젝트 행을 SELECT ... FOR UPDATE로 잠가" },
+          " 같은 프로젝트의 저장 요청이 한 번에 하나씩 처리되게(직렬화) 했습니다.",
+        ],
+      ],
+      beforeAfter: {
+        before: "잠금 없이 동시 저장 → 교착 상태 · 중복 키로 500",
+        after: "프로젝트 행을 SELECT ... FOR UPDATE로 잠가 저장 요청 직렬화",
+      },
+    },
+    {
+      number: "02",
+      title: "JdbcTemplate으로 넣은 시각만 9시간 어긋났습니다",
+      paragraphs: [
+        ["같은 시각인데 ", { strong: "JdbcTemplate으로 넣은 값만 +9시간" }, "이었고, Hibernate로 넣은 값은 정상이었습니다."],
+        [
+          "Testcontainers의 ",
+          { strong: "@ServiceConnection이 yml의 URL 파라미터(serverTimezone=UTC)를 쓰지 않아" },
+          " 드라이버가 KST로 변환했습니다. Hibernate는 jdbc.time_zone=UTC 설정 덕분에 정상이었습니다.",
+        ],
+        ["같은 시각을 두 경로로 쓰면 ", { strong: "설정도 두 곳에 필요" }, "하고, 테스트 접속 설정은 운영과 같아야 합니다."],
+      ],
+      beforeAfter: {
+        before: "Hibernate만 UTC 설정, 테스트 접속에 serverTimezone 누락 → JdbcTemplate 값 +9시간",
+        after: "두 쓰기 경로의 시간대를 모두 UTC로, 테스트 접속 설정을 운영과 같게",
+      },
+    },
+    {
+      number: "03",
+      title: "실행 순서에 따라 테스트 13개가 실패했습니다",
+      paragraphs: [
+        ["테스트 ", { strong: "실행 순서에 따라 13개가 실패" }, "했습니다."],
+        [
+          "spring-security-test의 ",
+          { strong: "csrf()가 캐시된 컨텍스트의 CSRF 저장소를 바꿔" },
+          ", 뒤에 도는 테스트가 XSRF 쿠키를 받지 못했습니다.",
+        ],
+        ["실제 브라우저처럼 ", { strong: "쿠키 · 헤더로 토큰을 보내도록" }, " 테스트를 바꾸고, 클래스 순서를 강제해 다시 확인했습니다."],
+      ],
+      beforeAfter: {
+        before: "csrf() 헬퍼가 공유 컨텍스트의 CSRF 저장소를 바꿔 뒤 테스트 실패",
+        after: "실제 브라우저처럼 쿠키 · 헤더로 토큰 전송, 클래스 순서를 강제해 재확인",
+      },
+    },
+  ],
+  lesson: [
+    "가끔 실패하는 테스트는 운이 아니라 ",
+    { strong: "숨은 의존" },
+    "이었습니다. 작업마다 \"문제 → 결정 → 이유 → 결과\"를 작업 로그에 남기고, 테스트한 커밋과 머지한 커밋의 SHA가 같은지까지 확인했습니다.",
+  ],
+};
+
+/**
  * AnyThingISee Web: 사용자가 정리한 프로젝트 설명(2026.11.20) 기준. 자료에 없는 수치는 넣지 않는다.
  */
 const anyThingISee: CaseStudy = {
   slug: "anythingisee",
-  order: "05",
+  order: "06",
   name: "AnyThingISee Web",
   summary: "Windows용 디스어셈블러 · 디컴파일러 AnyThingISee의 공식 소개 · 다운로드 사이트입니다. 다운로드 집계와 관리자 통계까지 직접 운영합니다",
   screenshotLabel: "AnyThingISee 공식 사이트 첫 화면 — 소개 · 다운로드 · 최신 릴리스",
@@ -679,4 +884,4 @@ const anyThingISee: CaseStudy = {
   ],
 };
 
-export const caseStudies: CaseStudy[] = [capTeam, focusOn, aiTodo, anyThingISee];
+export const caseStudies: CaseStudy[] = [capTeam, focusOn, ttlAdvisor, aiTodo, anyThingISee];
