@@ -190,7 +190,16 @@ function ArrowMarker({ markerId }: { markerId: string }) {
  * 시스템 아키텍처: 로고 중심 구성 요소 · 점선 배포 단위 · 양방향 직선 화살표로 그린다.
  * 연결선은 두 구성 요소의 영역 테두리에서 시작 · 끝나도록 자동 계산하므로 데이터에는 어떤 요소를 잇는지만 적는다.
  */
-export function ArchitectureDiagram({ architecture, diagramId }: { architecture: Architecture; diagramId: string }) {
+export function ArchitectureDiagram({
+  architecture,
+  diagramId,
+  swipeHint,
+}: {
+  architecture: Architecture;
+  diagramId: string;
+  /** 휴대폰에서 구성도를 옆으로 밀어 보라는 안내(언어별 문구) */
+  swipeHint: string;
+}) {
   const [viewWidth, viewHeight] = architecture.viewBox;
   const markerId = `${diagramId}-arrow`;
   const titleId = `${diagramId}-architecture-title`;
@@ -222,7 +231,7 @@ export function ArchitectureDiagram({ architecture, diagramId }: { architecture:
             </svg>
           </div>
         </figure>
-        <p className="mt-2 text-xs text-subtle md:hidden">구성도를 옆으로 밀어 전체 구조를 볼 수 있습니다.</p>
+        <p className="mt-2 text-xs text-subtle md:hidden">{swipeHint}</p>
       </Reveal>
 
       <ul className="mt-6 space-y-2 text-sm leading-relaxed text-muted">

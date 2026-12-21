@@ -3,6 +3,7 @@ import Image from "next/image";
 import { PAGE_GUTTER } from "@/components/layout/container";
 import { Reveal } from "@/components/motion/reveal";
 import type { Profile } from "@/content/types";
+import type { Locale } from "@/i18n/locales";
 
 import { ContactPopup } from "./contact-popup";
 
@@ -13,7 +14,7 @@ const CONTACT_BACKGROUND_SRC = "/images/contact-bg.webp";
  * 마지막 연락 영역: 참고 사이트처럼 흑백 사진 배경 위에 다짐 문구 · 연락처 · 메시지 버튼을 둔다.
  * 문구는 Notion 「Closing」을 그대로 쓴다.
  */
-export function ContactSection({ profile }: { profile: Profile }) {
+export function ContactSection({ locale, profile }: { locale: Locale; profile: Profile }) {
   const phone = profile.contacts.find((contact) => contact.label === "TEL");
 
   return (
@@ -48,7 +49,7 @@ export function ContactSection({ profile }: { profile: Profile }) {
                 ))}
             </div>
             <div className="mt-20">
-              <ContactPopup />
+              <ContactPopup locale={locale} />
             </div>
           </div>
         </Reveal>

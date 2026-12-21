@@ -5,20 +5,19 @@ import { CountUp } from "@/components/motion/count-up";
 import { Reveal } from "@/components/motion/reveal";
 import { TechChipList } from "@/components/ui/tech-chip";
 import type { AiWorkflow, Profile } from "@/content/types";
+import { localePath, type Locale } from "@/i18n/locales";
+import { getUiText, type UiText } from "@/i18n/ui";
 import { roundDownToHundreds } from "@/lib/motion/count-up";
 
-const CASE_ROW_LABELS = [
-  ["원인", "cause"],
-  ["해결", "fix"],
-  ["검증", "verification"],
-] as const;
+/** 사례의 원인 · 해결 · 검증 줄 순서. 라벨은 언어별 사전(caseRows)에서 가져온다. */
+const CASE_ROW_KEYS = ["cause", "fix", "verification"] as const;
 
 /**
  * How I work with AI.
  * - 세 단계는 같은 머리줄(번호 + 선 + 화살표)을 써서 제목 · 설명의 시작 높이가 모두 같다. 마지막 단계는 선 대신 빈 자리를 둔다.
  * - 사례는 왼쪽(수치) : 오른쪽(무엇을 해결했는지) = 2 : 3으로, 두 칸 모두 같은 크기의 작은 제목에서 시작해 윗선이 맞는다.
  */
-function AiWorkflowBlock({ workflow }: { workflow: AiWorkflow }) {
+function AiWorkflowBlock({ locale, workflow, text }: { locale: Locale; workflow: AiWorkflow; text: UiText["about"] }) {
   const { case: workflowCase } = workflow;
 
   return (
@@ -51,7 +50,7 @@ function AiWorkflowBlock({ workflow }: { workflow: AiWorkflow }) {
 
       <Reveal className="mt-14 border-t border-zinc-50/15 pt-10">
         <div className="flex items-baseline justify-between gap-4">
-          <h4 className="text-xl font-semibold text-zinc-50">실제 문제 해결 사례</h4>
+          <h4 className="text-xl font-semibold text-zinc-50">{text.caseTitle}</h4>
           <span className="text-sm text-mint">{workflowCase.project}</span>
         </div>
 
@@ -68,15 +67,16 @@ function AiWorkflowBlock({ workflow }: { workflow: AiWorkflow }) {
           <div>
             <p className="text-sm text-zinc-400">{workflowCase.title}</p>
             <dl className="mt-3 space-y-3">
-              {CASE_ROW_LABELS.map(([label, key]) => (
-                <div key={key} className="grid grid-cols-[2.5rem_1fr] gap-3 leading-relaxed">
-                  <dt className="font-semibold text-mint">{label}</dt>
+              {CASE_ROW_KEYS.map((key) => (
+                // 라벨 칸은 고정 폭이라 세 줄의 본문 시작이 맞는다. 영어 라벨("Cause")은 한글 두 글자보다 길어 더 넓게 둔다.
+                <div key={key} className={`grid gap-3 leading-relaxed ${locale === "ko" ? "grid-cols-[2.5rem_1fr]" : "grid-cols-[3.5rem_1fr]"}`}>
+                  <dt className="font-semibold text-mint">{text.caseRows[key]}</dt>
                   <dd className="text-zinc-200">{workflowCase[key]}</dd>
                 </div>
               ))}
             </dl>
             <Link
-              href={workflowCase.link.href}
+              href={localePath(locale, workflowCase.link.href)}
               className="mt-6 ml-[calc(2.5rem_+_0.75rem)] inline-block text-sm text-zinc-400 underline-offset-4 transition-colors hover:text-mint hover:underline"
             >
               {workflowCase.link.label} <span aria-hidden>→</span>
@@ -89,6 +89,7 @@ function AiWorkflowBlock({ workflow }: { workflow: AiWorkflow }) {
 }
 
 interface AboutSectionProps {
+  locale: Locale;
   profile: Profile;
 }
 
@@ -100,16 +101,17 @@ const YEAR_COUNT_FROM = 2000;
  * About: 참고 사이트와 같이 인사말 → 왼쪽(요약 + 버튼 고정) / 오른쪽(수치 · 강점 · Stack) 3:1 구성.
  * 수치는 GitHub 최근 1년 기여 수(백 단위로 내려 "900+")와 개발을 시작한 연도를 쓰고, 화면에 들어올 때마다 숫자가 오른다.
  */
-export function AboutSection({ profile }: AboutSectionProps) {
+export function AboutSection({ locale, profile }: AboutSectionProps) {
+  const text = getUiText(locale).about;
   const contributions = profile.githubContributionsLastYear;
 
   return (
     <section id="about" className={`${PAGE_GUTTER} py-20 md:py-21`}>
       <Reveal>
         <h2 className="text-3xl leading-relaxed font-semibold text-zinc-50">
-          안녕하세요!
+          {text.greeting}
           <br />
-          백엔드 개발자 {profile.name} 입니다.
+          {text.intro(profile.name)}
         </h2>
       </Reveal>
 
@@ -134,7 +136,7 @@ export function AboutSection({ profile }: AboutSectionProps) {
               href="#contact"
               className="mt-10 inline-flex items-center gap-2 border border-zinc-50/15 px-5 py-4 text-sm text-zinc-50 transition-colors hover:border-zinc-50/50"
             >
-              Contact me
+              {text.contactMe}
               <span aria-hidden>›</span>
             </a>
           </Reveal>
@@ -151,7 +153,7 @@ export function AboutSection({ profile }: AboutSectionProps) {
                 <a href={profile.github.href} target="_blank" rel="noreferrer" className="underline-offset-4 hover:text-zinc-200 hover:underline">
                   GitHub
                 </a>
-                에서 지난 1년 동안 {contributions} contributions를 기록했습니다.
+                {text.contributions(contributions)}
               </p>
             </Reveal>
             <Reveal delay={100}>
@@ -159,13 +161,13 @@ export function AboutSection({ profile }: AboutSectionProps) {
                 <CountUp from={YEAR_COUNT_FROM} to={DEVELOPMENT_START_YEAR} /> ~
               </p>
               <p className="mt-6 leading-relaxed text-zinc-400">
-                {DEVELOPMENT_START_YEAR}년 개발을 시작해, 지금은 CapTeam · FocusOn 팀 프로젝트에서 Spring Boot 백엔드를 맡고 있습니다.
+                {text.started(DEVELOPMENT_START_YEAR)}
               </p>
             </Reveal>
           </div>
 
           {/* AI 활용: 박스 없이 세 단계 흐름(선 · 화살표)과 실제 사례 하나(전 → 후 수치 + 원인 · 해결 · 검증)를 보여준다. */}
-          <AiWorkflowBlock workflow={profile.aiWorkflow} />
+          <AiWorkflowBlock locale={locale} workflow={profile.aiWorkflow} text={text} />
 
           <div>
             <Reveal>
