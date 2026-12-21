@@ -5,10 +5,13 @@ import { createPortal } from "react-dom";
 
 import { SocialLinks } from "@/components/ui/social-links";
 import type { SocialLink } from "@/content/types";
+import type { Locale } from "@/i18n/locales";
+import { getUiText } from "@/i18n/ui";
 
 import type { NavItem } from "./site-header";
 
 interface MobileMenuProps {
+  locale: Locale;
   items: NavItem[];
   socials: SocialLink[];
   linkPrefix: string;
@@ -20,7 +23,8 @@ interface MobileMenuProps {
  * 헤더의 backdrop-filter가 fixed 자식의 기준 영역을 헤더로 바꾸므로, 메뉴 화면은 body에 portal로 렌더링한다.
  * 메뉴 화면(z-40)은 헤더(z-50) 아래에 깔려서 헤더의 닫기 버튼이 그대로 보인다.
  */
-export function MobileMenu({ items, socials, linkPrefix }: MobileMenuProps) {
+export function MobileMenu({ locale, items, socials, linkPrefix }: MobileMenuProps) {
+  const text = getUiText(locale).header;
   const [isOpen, setIsOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -54,7 +58,7 @@ export function MobileMenu({ items, socials, linkPrefix }: MobileMenuProps) {
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-controls="mobile-menu"
-        aria-label={isOpen ? "메뉴 닫기" : "메뉴 열기"}
+        aria-label={isOpen ? text.menuClose : text.menuOpen}
         className="grid h-11 w-11 place-items-center rounded-lg border border-zinc-50/10"
       >
         <span aria-hidden className="relative block h-3 w-5">
@@ -73,10 +77,10 @@ export function MobileMenu({ items, socials, linkPrefix }: MobileMenuProps) {
             id="mobile-menu"
             role="dialog"
             aria-modal="true"
-            aria-label="메뉴"
+            aria-label={text.menu}
             className="popup-backdrop fixed inset-0 z-40 flex flex-col justify-between bg-charcoal/95 px-6 pt-28 pb-12 backdrop-blur-md"
           >
-            <nav aria-label="섹션 이동">
+            <nav aria-label={text.sectionNav}>
               <ul className="flex flex-col gap-4">
                 {items.map((item) => (
                   <li key={item.anchor}>

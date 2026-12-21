@@ -1,6 +1,8 @@
 import "server-only";
 
-import { contactMessageSchema, toFieldErrors, type ContactFieldErrors, type ContactMessageInput } from "./schema";
+import { DEFAULT_LOCALE, type Locale } from "@/i18n/locales";
+
+import { createContactMessageSchema, toFieldErrors, type ContactFieldErrors, type ContactMessageInput } from "./schema";
 import type { InsertContactMessageResult } from "./repository";
 
 export type SaveContactMessage = (
@@ -22,8 +24,9 @@ export type SubmitContactResult =
 export async function submitContactMessage(
   rawInput: unknown,
   saveContactMessage: SaveContactMessage,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<SubmitContactResult> {
-  const parsed = contactMessageSchema.safeParse(rawInput);
+  const parsed = createContactMessageSchema(locale).safeParse(rawInput);
   if (!parsed.success) {
     return { kind: "invalid", fieldErrors: toFieldErrors(parsed.error) };
   }

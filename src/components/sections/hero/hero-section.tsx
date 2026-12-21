@@ -7,6 +7,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { SocialLinks } from "@/components/ui/social-links";
 import type { Profile, Project } from "@/content/types";
 import type { Award } from "@/features/achievements/types";
+import { localePath, type Locale } from "@/i18n/locales";
 import { formatStackLine } from "@/lib/profile/stack-line";
 
 import { HeroBackground } from "./hero-background";
@@ -72,13 +73,14 @@ function HeroList({ title, href, items }: { title: string; href: string; items: 
 
 /** 표지: 참고 사이트와 같은 구성 (작은 수식어 → 영문 대제목 → 소개 → 기술, 하단에 아이콘 · 프로젝트 · 연락처 목록) */
 interface HeroSectionProps {
+  locale: Locale;
   profile: Profile;
   projects: Project[];
   /** 표지 오른쪽에 보여줄 대표 수상. 링크는 왼쪽 아이콘에 이미 있으므로 이 자리는 성과를 보여준다. */
   featuredAwards: Award[];
 }
 
-export function HeroSection({ profile, projects, featuredAwards }: HeroSectionProps) {
+export function HeroSection({ locale, profile, projects, featuredAwards }: HeroSectionProps) {
   const titleStart = EYEBROW_START_MS + profile.heroEyebrow.length * LETTER_STAGGER_MS;
   const afterTitle = titleStart + profile.heroTitle.length * LETTER_STAGGER_MS;
 
@@ -117,7 +119,7 @@ export function HeroSection({ profile, projects, featuredAwards }: HeroSectionPr
                 key: project.slug,
                 label: project.name,
                 description: project.oneLiner,
-                href: `/projects/${project.slug}`,
+                href: localePath(locale, `/projects/${project.slug}`),
               }))}
             />
             <HeroList

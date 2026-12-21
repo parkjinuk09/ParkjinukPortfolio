@@ -3,6 +3,7 @@ import { RichText } from "@/components/ui/rich-text";
 import type { DesignDecision } from "@/content/case-study-types";
 
 import { FlowSteps, StepCard } from "./flow-steps";
+import type { UiText } from "@/i18n/ui";
 
 /** 작은 민트 제목. 설계 결정 안의 문제 · 해결 흐름 · 보완 구간을 나눈다. */
 function PartLabel({ children }: { children: string }) {
@@ -29,11 +30,7 @@ function Notes({ notes }: { notes: string[] }) {
  * 설계 결정 블록.
  * CapTeam은 배경/선택/관계도 형식, FocusOn은 동시 요청 흐름도 형식이라 데이터에 있는 항목만 그린다.
  */
-export function DesignDecisionBlock({
-  decision,
-}: {
-  decision: DesignDecision;
-}) {
+export function DesignDecisionBlock({ decision, text }: { decision: DesignDecision; text: UiText["caseStudy"] }) {
   return (
     <div>
       <Reveal>
@@ -44,7 +41,7 @@ export function DesignDecisionBlock({
 
       {decision.description && (
         <Reveal className="mt-8">
-          <PartLabel>문제</PartLabel>
+          <PartLabel>{text.problem}</PartLabel>
           <p className="max-w-3xl text-[15px] leading-relaxed text-zinc-300">
             {decision.description}
           </p>
@@ -56,7 +53,7 @@ export function DesignDecisionBlock({
           <div className="min-w-0 space-y-6">
             {decision.background && (
               <Reveal>
-                <p className="text-sm font-semibold text-mint">배경</p>
+                <p className="text-sm font-semibold text-mint">{text.background}</p>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   <RichText value={decision.background} />
                 </p>
@@ -64,7 +61,7 @@ export function DesignDecisionBlock({
             )}
             {decision.choice && (
               <Reveal delay={80}>
-                <p className="text-sm font-semibold text-mint">선택</p>
+                <p className="text-sm font-semibold text-mint">{text.choice}</p>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   <RichText value={decision.choice} />
                 </p>
@@ -99,7 +96,7 @@ export function DesignDecisionBlock({
 
       {decision.flow && (
         <div className="mt-10">
-          <PartLabel>해결 흐름</PartLabel>
+          <PartLabel>{text.solutionFlow}</PartLabel>
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
             {decision.flowInputs && (
               <Reveal className="flex flex-col gap-3 md:w-48 md:shrink-0">
@@ -121,7 +118,7 @@ export function DesignDecisionBlock({
       )}
 
       <Reveal className="mt-10 border-t border-line pt-8">
-        <PartLabel>함께 둔 장치 · 검증</PartLabel>
+        <PartLabel>{text.safeguards}</PartLabel>
         <Notes notes={decision.notes} />
       </Reveal>
     </div>
