@@ -68,7 +68,9 @@ export type ArchitectureIcon =
   | "electron"
   | "fastapi"
   | "google"
+  | "docker"
   | "mysql"
+  | "nginx"
   | "postgresql"
   | "python"
   | "react"
@@ -114,10 +116,10 @@ export interface Architecture {
   notes: RichText[];
 }
 
-/** 핵심 성과 한 줄: 개선 전 → 후와 변화량 */
+/** 핵심 성과 한 줄: 개선 전 → 후와 변화량. 비교할 이전 값이 없는 측정값은 before 없이 결과만 둔다. */
 export interface ResultMetric {
   label: string;
-  before: string;
+  before?: string;
   after: string;
   change?: string;
 }
