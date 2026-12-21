@@ -31,7 +31,7 @@ export const profile: Profile = {
   motto: "AI는 도구로 활용하되, 기술적 판단과 검증은 스스로 책임집니다.",
   summary: {
     before: "요구사항을 API로 옮길 때",
-    keywords: ["데이터 정합성", "인증·인가", "동시성", "운영 환경"],
+    keywords: ["데이터 정합성", "인증·인가", "동시성"],
     after: "을 함께 고려합니다.",
   },
   socials: [
@@ -51,7 +51,7 @@ export const profile: Profile = {
     { label: "TEL", value: "010-7673-1674", href: "tel:01076731674" },
   ],
   github: { label: "github.com/parkjinuk09", href: "https://github.com/parkjinuk09" },
-  githubContributionsLastYear: 902,
+  githubContributionsLastYear: 1900,
   email: "parkjinuk09@gmail.com",
   // 말풍선 문구는 참고 사이트처럼 "어디에 쓰는지"를 짧은 명사구로 적는다(프로젝트 이름 · 문장형 서술 없이).
   primaryStack: [
