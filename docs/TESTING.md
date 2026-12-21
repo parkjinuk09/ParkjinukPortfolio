@@ -695,3 +695,20 @@ CapTeam · FocusOn 상세 페이지의 "시스템 아키텍처"를 코드로 그
 | typecheck / lint / build | 통과 |
 | `pnpm test` | 25건 통과 |
 | 1440px · 390px | "1900+ contributions", "1900 contributions" 표시, "운영 환경" 없음, 가로 스크롤 · 콘솔 오류 없음 |
+
+## 38. Other Projects 추가: TTL Advisor (2026-12-21)
+
+| 기준 | 이유 |
+| --- | --- |
+| Other Projects 맨 앞(카드 03, 상세 04), 이후 AI Todo · AnyThingISee 번호를 하나씩 뒤로 | 백엔드 포트폴리오에서 가장 백엔드 중심인 프로젝트 |
+| 화면 캡처 없음 → 상세 화면 영역 비움, 카드 이미지는 숫자 없는 TTL 곡선 일러스트(브랜드 색 #e5121b) | 공개 배포 · 스크린샷이 아직 없어 실제 화면처럼 보이는 이미지는 만들지 않음 |
+| 링크는 GitHub Organization(TTL-ADVISOR) | 저장소 이름은 backend · frontend로 받았지만 공개 여부를 여기서 확인할 수 없음 |
+| 핵심 성과의 `before`를 선택값으로 변경, 없으면 화살표 없이 결과만 표시 | TTL Advisor 수치는 처리 시간 · 테스트 수처럼 비교 대상이 없는 측정값 |
+| 수치 · 사실은 사용자 자료(2026.12.21)에 있는 것만 사용 | 시간대 트러블슈팅의 "후" 문구는 자료의 교훈(두 경로 설정 · 테스트 설정을 운영과 같게)을 그대로 옮김 |
+| 구성도 아이콘에 nginx · docker 추가 | public/icons/tech에 이미 있는 Devicon 파일 |
+
+| 항목 | 결과 |
+| --- | --- |
+| typecheck / lint / build | 통과 (`/projects/ttl-advisor` 정적 생성) |
+| `pnpm test` | 25건 통과 |
+| 1440px · 390px | Other Projects 카드 3개, 상세 페이지 개요 · 핵심 성과 · 아키텍처 · 설계 결정 · 트러블슈팅 표시, 화면 이미지 0개, 가로 스크롤 · 콘솔 오류 없음 |
