@@ -116,7 +116,7 @@ export function AboutSection({ profile }: AboutSectionProps) {
       <div className="mt-12 grid gap-14 md:mt-16 md:gap-20 lg:grid-cols-[1fr_3fr] lg:gap-16">
         <div className="lg:sticky lg:top-40 lg:self-start">
           <Reveal>
-            {/* 상자 대신 문장으로 읽히게 하고, 고려하는 네 가지만 흰색 굵은 글씨로 강조한다. */}
+            {/* 상자 대신 문장으로 읽히게 하고, 고려하는 키워드만 흰색 굵은 글씨로 강조한다. */}
             <p className="text-lg leading-relaxed text-zinc-400">
               {profile.summary.before}{" "}
               {/* 키워드 하나가 두 줄로 쪼개지지 않도록 키워드마다 줄바꿈을 막고, 구분점 앞뒤에서만 줄이 바뀌게 한다. */}
