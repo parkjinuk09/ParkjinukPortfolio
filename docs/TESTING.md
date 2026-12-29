@@ -751,3 +751,20 @@ CapTeam · FocusOn 상세 페이지의 "시스템 아키텍처"를 코드로 그
 | `pnpm test` | 36건 통과 (경로 변환 6, 콘텐츠 짝 4, 영어 API 오류 1 추가) |
 | 상태 코드 | `/` `/en` `/projects/ttl-advisor` `/en/projects/ttl-advisor` 200, `/ko` → `/` 308, `/projects/nope` `/en/projects/nope` `/fr` `/en/foo` `/projects` 404, `/api/health` · 이미지 · favicon 200 |
 | 1440px · 390px | 영어 메인 · 상세 5개에서 화면 글자 · 접근성 라벨에 한글 없음(KO 버튼의 "한국어" 라벨만, 의도), 상세에서 KO ↔ EN 전환 시 같은 프로젝트로 이동하고 `html lang` 변경, 영어 폼 오류 문구 3개 영어, 가로 스크롤 · 콘솔 오류 없음 |
+
+## 41. Skills 섹션: 분류 탭 + 로고 카드 (2026-12-29)
+
+| 기준 | 이유 |
+| --- | --- |
+| About 안의 Primary Stack / Also Used 칩 → 별도 Skills 섹션(메뉴에 Skills 추가) | 사용자가 준 참고 디자인: 분류 탭(All · Backend · Frontend · Database · Infra · Tools) + 로고 카드 그리드 |
+| 기술 24개는 프로젝트에서 실제로 쓴 것만(참고 이미지의 Postman · Figma는 근거가 없어 제외) | 지어내지 않기. JPA는 Hibernate 로고, Spring Security는 Spring 로고 |
+| 사용 수준은 말풍선 대신 카드 안 이름 아래에 항상 표시 | 마우스를 올려야만 보이는 정보는 불편하다는 이전 피드백 |
+| PC: 고른 분류 외에는 흐리게(opacity 25% + blur), 휴대폰: 고른 분류만 남기고 아이콘 왼쪽 · 글 오른쪽의 낮은 카드 | 휴대폰은 카드가 세로로 길게 이어져 흐린 카드를 지나 스크롤해야 함 |
+| 데이터: `primaryStack` · `alsoUsed` → `skills`(name · category · icon · level · primary), 첫 화면 한 줄은 `primary`만 | 한 목록에서 분류 · 주력 여부를 함께 관리. 쓰지 않게 된 `tech-chip.tsx` 삭제 |
+| 새 Devicon 로고 8개(TypeScript · Gradle · JUnit · Git · Swagger · Notion · Hibernate · Flyway), Gradle · MySQL은 어두운 배경에서 보이게 색을 밝힘 | 원래 색이 배경(#18181b)과 거의 같음 |
+
+| 항목 | 결과 |
+| --- | --- |
+| typecheck / lint / build | 통과 |
+| `pnpm test` | 38건 통과 (모든 기술 로고 파일 존재 검사 1건 추가, ko/en 기술 목록 짝 검사) |
+| 1440px · 390px (ko · en) | 카드 24개, 깨진 이미지 0, Database 탭: PC는 24개 중 5개만 선명, 휴대폰은 5개만 표시, 가로 스크롤 · 콘솔 오류 없음 |

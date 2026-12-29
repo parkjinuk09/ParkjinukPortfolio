@@ -28,10 +28,20 @@ export interface ContactItem {
   href?: string;
 }
 
-/** 기술 스택 한 항목: 이름과 마우스를 올렸을 때 보여줄 사용 수준 한 줄 */
+/** Skills 섹션 분류 탭. 탭 이름은 두 언어 모두 영어로 같다. */
+export const SKILL_CATEGORIES = ["backend", "frontend", "database", "infra", "tools"] as const;
+
+export type SkillCategory = (typeof SKILL_CATEGORIES)[number];
+
+/** 기술 스택 한 항목: 이름 · 분류 · 로고 파일(public/icons/tech) · 카드에 보여줄 사용 수준 한 줄 */
 export interface StackSkill {
   name: string;
+  category: SkillCategory;
+  /** public/icons/tech/<icon>.svg */
+  icon: string;
   level: string;
+  /** 첫 화면 한 줄 기술 목록에 넣을 주력 기술 */
+  primary?: boolean;
 }
 
 /** AI 활용 흐름 한 단계: 이름과 실제로 하는 일 */
@@ -81,8 +91,8 @@ export interface Profile {
   /** GitHub 프로필의 "contributions in the last year" 값. 갱신할 때 이 숫자만 바꾼다. */
   githubContributionsLastYear: number;
   email: string;
-  primaryStack: StackSkill[];
-  alsoUsed: StackSkill[];
+  /** 프로젝트에서 실제로 쓴 기술만 넣는다. */
+  skills: StackSkill[];
   closing: { headline: string; body: string };
 }
 
