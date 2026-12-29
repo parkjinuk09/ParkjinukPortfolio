@@ -17,6 +17,7 @@ const ko = {
     caseTitle: "실제 문제 해결 사례",
     caseRows: { cause: "원인", fix: "해결", verification: "검증" },
   },
+  skills: { filter: "기술 분류" },
   projects: {
     otherDescription: "각 프로젝트의 설계 결정과 트러블슈팅은 카드를 눌러 상세 페이지에서 볼 수 있습니다.",
     otherIndex: "Other Projects 목차",
@@ -99,6 +100,7 @@ const en: UiText = {
     caseTitle: "A real problem I solved",
     caseRows: { cause: "Cause", fix: "Fix", verification: "Check" },
   },
+  skills: { filter: "Skill type" },
   projects: {
     otherDescription: "Open a card to see each project's design decisions and troubleshooting.",
     otherIndex: "Other Projects index",

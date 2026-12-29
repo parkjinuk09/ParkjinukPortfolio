@@ -104,7 +104,7 @@ export function HeroSection({ locale, profile, projects, featuredAwards }: HeroS
 
         <Reveal delay={afterTitle} className="mt-10 flex flex-col gap-2">
           <p className="text-indigo-100">{profile.motto}</p>
-          <p className="text-zinc-500">{formatStackLine(profile.primaryStack)}</p>
+          <p className="text-zinc-500">{formatStackLine(profile.skills.filter((skill) => skill.primary))}</p>
         </Reveal>
 
         <Reveal delay={afterTitle + 150} className="grid grid-cols-1 gap-10 py-10 md:grid-cols-2">
