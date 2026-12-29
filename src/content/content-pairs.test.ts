@@ -41,8 +41,7 @@ describe("ko / en 콘텐츠 짝", () => {
       contributions: profile.githubContributionsLastYear,
       email: profile.email,
       socials: profile.socials.map((social) => social.href),
-      primary: profile.primaryStack.map((skill) => skill.name),
-      also: profile.alsoUsed.map((skill) => skill.name),
+      skills: profile.skills.map(({ name, category, icon, primary }) => ({ name, category, icon, primary })),
       keywordCount: profile.summary.keywords.length,
       caseNumbers: [profile.aiWorkflow.case.before, profile.aiWorkflow.case.after],
       caseLink: profile.aiWorkflow.case.link.href,
@@ -55,5 +54,13 @@ describe("ko / en 콘텐츠 짝", () => {
     expect(enAchievements.activities.map((activity) => [activity.displayOrder, activity.periodLabel])).toEqual(
       achievementsSeed.activities.map((activity) => [activity.displayOrder, activity.periodLabel]),
     );
+  });
+});
+
+describe("Skills 데이터", () => {
+  it("모든 기술 로고 파일이 public/icons/tech에 있다", async () => {
+    const { existsSync } = await import("node:fs");
+    const missing = koProfile.skills.filter((skill) => !existsSync(`public/icons/tech/${skill.icon}.svg`)).map((skill) => skill.name);
+    expect(missing).toEqual([]);
   });
 });

@@ -10,6 +10,7 @@ import { ContactSection } from "@/components/sections/contact/contact-section";
 import { HeroSection } from "@/components/sections/hero/hero-section";
 import { ProjectGridSection } from "@/components/sections/projects/project-grid-section";
 import { ProjectsSection } from "@/components/sections/projects/projects-section";
+import { SkillsSection } from "@/components/sections/skills-section";
 import { getContent } from "@/content";
 import { navItems } from "@/content/navigation";
 import { achievementsSeed } from "@/features/achievements/seed-data";
@@ -21,7 +22,7 @@ import { isLocale } from "@/i18n/locales";
  */
 const FEATURED_AWARD_ORDERS = [5, 3];
 
-/** 참고 사이트와 같은 순서: 표지 → 소개 → 프로젝트 → 프로젝트 카드 목록 → (수상·활동) → 연락 */
+/** 참고 사이트와 같은 순서: 표지 → 소개 → 기술 → 프로젝트 → 프로젝트 카드 목록 → (수상·활동) → 연락 */
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) {
@@ -38,6 +39,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <main className="relative overflow-hidden bg-charcoal">
         <HeroSection locale={lang} profile={content.profile} projects={content.projects} featuredAwards={featuredAwards} />
         <AboutSection locale={lang} profile={content.profile} />
+        <SkillsSection locale={lang} skills={content.profile.skills} />
         <ProjectsSection locale={lang} projects={content.mainProjects} description={content.projectsDescription} />
         <ProjectGridSection locale={lang} projects={content.otherProjects} />
         <Suspense fallback={<AchievementsSectionSkeleton />}>

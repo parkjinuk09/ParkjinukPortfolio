@@ -3,7 +3,6 @@ import Link from "next/link";
 import { PAGE_GUTTER } from "@/components/layout/container";
 import { CountUp } from "@/components/motion/count-up";
 import { Reveal } from "@/components/motion/reveal";
-import { TechChipList } from "@/components/ui/tech-chip";
 import type { AiWorkflow, Profile } from "@/content/types";
 import { localePath, type Locale } from "@/i18n/locales";
 import { getUiText, type UiText } from "@/i18n/ui";
@@ -168,26 +167,6 @@ export function AboutSection({ locale, profile }: AboutSectionProps) {
 
           {/* AI 활용: 박스 없이 세 단계 흐름(선 · 화살표)과 실제 사례 하나(전 → 후 수치 + 원인 · 해결 · 검증)를 보여준다. */}
           <AiWorkflowBlock locale={locale} workflow={profile.aiWorkflow} text={text} />
-
-          <div>
-            <Reveal>
-              <h3 className="font-display text-3xl leading-relaxed font-semibold text-zinc-50">Stack</h3>
-            </Reveal>
-            <div className="mt-10 flex flex-col gap-14">
-              <Reveal>
-                <h4 className="font-display text-xl font-semibold text-zinc-200">Primary Stack</h4>
-                <div className="mt-6">
-                  <TechChipList items={profile.primaryStack} />
-                </div>
-              </Reveal>
-              <Reveal>
-                <h4 className="font-display text-xl font-semibold text-zinc-200">Also Used</h4>
-                <div className="mt-6">
-                  <TechChipList items={profile.alsoUsed} />
-                </div>
-              </Reveal>
-            </div>
-          </div>
         </div>
       </div>
     </section>
