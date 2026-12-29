@@ -61,8 +61,6 @@ export const profile: Profile = {
     { name: "Gradle", category: "backend", icon: "gradle", level: "Builds and dependencies for Spring" },
     { name: "NestJS", category: "backend", icon: "nestjs", level: "Module-based CRUD APIs" },
     { name: "TypeScript", category: "frontend", icon: "typescript", level: "Types for screens and APIs" },
-    { name: "React", category: "frontend", icon: "react", level: "API calls and basic screens" },
-    { name: "Next.js", category: "frontend", icon: "nextjs", level: "App Router sites and deploys" },
     { name: "MySQL", category: "database", icon: "mysql", level: "Table design and constraints", primary: true },
     { name: "PostgreSQL", category: "database", icon: "postgresql", level: "Migrations and constraint-based consistency", primary: true },
     { name: "Redis", category: "database", icon: "redis", level: "Caching and data that expires", primary: true },

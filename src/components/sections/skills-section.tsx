@@ -64,22 +64,22 @@ export function SkillsSection({ locale, skills }: { locale: Locale; skills: Stac
         </div>
       </Reveal>
 
-      <ul className="mt-10 grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 md:mt-12 md:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-6">
+      <ul className="mt-10 grid grid-cols-2 gap-2 md:mt-12 md:grid-cols-4 md:gap-3 lg:grid-cols-6 xl:grid-cols-8">
         {skills.map((skill) => {
           const isDimmed = filter !== "all" && skill.category !== filter;
           return (
             <li
               key={skill.name}
-              // 휴대폰은 아이콘 왼쪽 · 글 오른쪽의 낮은 카드, md 이상은 참고 디자인처럼 아이콘 위 · 글 아래
-              className={`flex items-center gap-4 rounded-2xl border border-line bg-surface px-4 py-4 transition-[opacity,filter] duration-500 md:flex-col md:gap-0 md:px-4 md:py-7 md:text-center ${
+              // 휴대폰은 2열의 아이콘 왼쪽 · 글 오른쪽 카드, md 이상은 참고 디자인처럼 아이콘 위 · 글 아래(최대 8열)
+              className={`flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-3 transition-[opacity,filter] duration-500 md:flex-col md:gap-0 md:px-3 md:py-5 md:text-center ${
                 isDimmed ? "max-md:hidden md:opacity-25 md:blur-[2px]" : "opacity-100"
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- 정적 SVG 로고라 next/image 최적화가 필요 없다. */}
-              <img src={`/icons/tech/${skill.icon}.svg`} alt="" width={44} height={44} className="h-9 w-9 shrink-0 md:h-11 md:w-11" />
-              <div className="min-w-0 md:mt-4">
-                <p className="text-base font-semibold text-zinc-50">{skill.name}</p>
-                <p className="mt-1 text-sm leading-snug text-zinc-400 md:mt-1.5">{skill.level}</p>
+              <img src={`/icons/tech/${skill.icon}.svg`} alt="" width={32} height={32} className="h-7 w-7 shrink-0 md:h-8 md:w-8" />
+              <div className="min-w-0 md:mt-3">
+                <p className="text-sm font-semibold text-zinc-50">{skill.name}</p>
+                <p className="mt-0.5 text-xs leading-snug text-zinc-400 md:mt-1">{skill.level}</p>
               </div>
             </li>
           );
