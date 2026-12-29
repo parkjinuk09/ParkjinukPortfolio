@@ -63,8 +63,6 @@ export const profile: Profile = {
     { name: "Gradle", category: "backend", icon: "gradle", level: "Spring 프로젝트 빌드 · 의존성 관리" },
     { name: "NestJS", category: "backend", icon: "nestjs", level: "모듈 단위 CRUD API" },
     { name: "TypeScript", category: "frontend", icon: "typescript", level: "화면 · API 타입 정의" },
-    { name: "React", category: "frontend", icon: "react", level: "API 연동과 기본 화면 구성" },
-    { name: "Next.js", category: "frontend", icon: "nextjs", level: "App Router 사이트 구축 · 배포" },
     { name: "MySQL", category: "database", icon: "mysql", level: "관계형 테이블 설계와 제약조건 관리", primary: true },
     { name: "PostgreSQL", category: "database", icon: "postgresql", level: "마이그레이션과 제약조건 기반 정합성 관리", primary: true },
     { name: "Redis", category: "database", icon: "redis", level: "캐시와 만료 시간 기반 임시 데이터 관리", primary: true },
