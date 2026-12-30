@@ -11,6 +11,7 @@ export const achievements: Achievements = {
     { displayOrder: 3, periodLabel: "Spring 2026", title: "School Capstone Project, Grand Prize", project: "CapTeam" },
     { displayOrder: 4, periodLabel: "Spring 2026", title: "School Hackathon, Troubleshooting Award", project: "LogGuard" },
     { displayOrder: 5, periodLabel: "Fall 2026", title: "Yeosu Hackathon, IITP President's Award", project: "Baljukok" },
+    { displayOrder: 6, periodLabel: "Fall 2026", title: "Andong SW·AI Education Hackathon (Ministry of Education), Creative Convergence Award (1st place)", project: "Wiheomhae" },
   ],
   activities: [
     { displayOrder: 1, periodLabel: "2025.08", category: "Trip abroad", title: "Training trip to Singapore" },

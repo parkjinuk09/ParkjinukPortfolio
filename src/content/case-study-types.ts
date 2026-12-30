@@ -49,8 +49,47 @@ export interface DesignDecision {
   benefits?: string[];
   flowInputs?: FlowStep[];
   flowConnectorLabel?: string;
+  /** 흐름 제목. 없으면 "해결 흐름" */
+  flowLabel?: string;
   flow?: FlowStep[];
+  /** 보충 목록 제목. 없으면 "함께 둔 장치 · 검증" */
+  notesLabel?: string;
   notes: string[];
+}
+
+/** 사용 흐름 카드 한 장: 사용자가 서비스를 쓰는 순서 */
+export interface UsageStep {
+  title: string;
+  detail: string;
+}
+
+/** 서비스 소개 아래 짧은 목록(쌓이는 기록 · 추천 원칙 · 특징 · 개인정보 원칙 등) */
+export interface ServicePointList {
+  /** RECORD · RULES 같은 영문 칸 이름 */
+  english: string;
+  /** 한국어 화면에서 영문 이름 옆에 붙는 우리말 이름 */
+  label: string;
+  items: string[];
+}
+
+/** 서비스 소개: 개발 내용과 별개로 서비스가 무엇을 하는지(소개 → 사용 흐름 → 화면 → 목록) */
+export interface ServiceIntro {
+  title?: string;
+  description?: string;
+  flow: UsageStep[];
+  /** label은 화면 아래 설명 */
+  screens: Screenshot[];
+  points: ServicePointList[];
+}
+
+/** 기능 하나를 깊게 설명하는 블록(동작 흐름 → 기술 선택 비교 → 구현 목록 → 결과) */
+export interface FeatureDetail {
+  title: string;
+  description: string;
+  flow: UsageStep[];
+  options: { name: string; reason: string; chosen?: boolean }[];
+  lists: { title: string; items: string[] }[];
+  result: string;
 }
 
 /** 구성도에서 쓰는 아이콘. ai · browser · mail은 직접 그린 선 아이콘, 나머지는 public/icons/tech의 Devicon 파일 이름이다. */
@@ -103,6 +142,8 @@ export interface ArchitectureEdge {
   from: string;
   to: string;
   oneWay?: boolean;
+  /** 연결선 가운데에 붙는 통신 방식(HTTPS · REST, JDBC 등) */
+  label?: string;
 }
 
 /** 시스템 아키텍처: 구성 요소와 연결을 코드로 그린 구성도와, 흐름을 글로 풀어 쓴 설명 */
@@ -159,9 +200,15 @@ export interface CaseStudy {
   stack: TechGroup[];
   team: { type: string; role: string };
   roles: RoleGroup[];
+  /** 서비스 소개(사용 흐름 · 화면 · 원칙). 개요 바로 아래에 둔다. */
+  intro?: ServiceIntro;
   results?: CaseStudyResults;
   architecture?: Architecture;
+  /** 아키텍처 바로 뒤에 두는 추가 결정(예: 인증 방식) */
+  architectureDecisions?: DesignDecision[];
   designDecision?: DesignDecision;
   troubleshooting: TroubleshootingCase[];
   lesson: RichText;
+  /** 트러블슈팅 뒤에 두는 기능 상세(예: 음성 입력) */
+  featureDetails?: FeatureDetail[];
 }

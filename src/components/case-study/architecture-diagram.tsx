@@ -161,8 +161,7 @@ function DiagramEdge({ edge, boxes, markerId }: { edge: ArchitectureEdge; boxes:
   const [x1, y1] = exitPoint(fromBox, toBox.anchor);
   const [x2, y2] = exitPoint(toBox, fromBox.anchor);
   const marker = `url(#${markerId})`;
-
-  return (
+  const line = (
     <line
       x1={x1}
       y1={y1}
@@ -174,6 +173,44 @@ function DiagramEdge({ edge, boxes, markerId }: { edge: ArchitectureEdge; boxes:
       className="stroke-zinc-300"
     />
   );
+  if (!edge.label) {
+    return line;
+  }
+
+  // 통신 방식 라벨: 선 가운데에 배경 상자를 깔아 선이 글자를 가로지르지 않게 한다.
+  const midX = (x1 + x2) / 2;
+  const midY = (y1 + y2) / 2;
+  const labelWidth = edgeLabelWidth(edge.label);
+  return (
+    <g>
+      {line}
+      <rect
+        x={midX - labelWidth / 2}
+        y={midY - EDGE_LABEL_HEIGHT / 2}
+        width={labelWidth}
+        height={EDGE_LABEL_HEIGHT}
+        rx={3}
+        className="fill-raised stroke-line"
+      />
+      <text x={midX} y={midY + 4} textAnchor="middle" className="fill-zinc-300 font-mono text-[11px]">
+        {edge.label}
+      </text>
+    </g>
+  );
+}
+
+/** 연결선 라벨 크기: 11px 고정폭 글꼴 기준 글자당 폭(한글은 영문의 약 1.6배) · 좌우 여백 · 높이 */
+const EDGE_LABEL_LATIN_WIDTH = 6.8;
+const EDGE_LABEL_HANGUL_WIDTH = 11;
+const EDGE_LABEL_PADDING = 7;
+const EDGE_LABEL_HEIGHT = 18;
+
+function edgeLabelWidth(label: string): number {
+  let width = 0;
+  for (const char of label) {
+    width += /[가-힣]/.test(char) ? EDGE_LABEL_HANGUL_WIDTH : EDGE_LABEL_LATIN_WIDTH;
+  }
+  return width + EDGE_LABEL_PADDING * 2;
 }
 
 function ArrowMarker({ markerId }: { markerId: string }) {
