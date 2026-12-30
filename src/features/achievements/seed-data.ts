@@ -17,6 +17,7 @@ export const achievementsSeed: Achievements = {
       title: "여수 해커톤 정보통신기획평가원장상",
       project: "발주콕",
     },
+    { displayOrder: 6, periodLabel: "2026년 2학기", title: "안동 SW·AI 교육부 해커톤 창의융합상 (1위)", project: "위험해" },
   ],
   activities: [
     { displayOrder: 1, periodLabel: "2025.08", category: "해외 견학", title: "싱가포르 연수" },

@@ -160,22 +160,23 @@ const focusOn: CaseStudy = {
   slug: "focuson",
   order: "03",
   name: "FocusOn",
-  summary: "학습 목표와 현재 브라우징 맥락을 비교해 집중 흐름을 분석하는 Chrome 확장 + 데스크탑 대시보드입니다",
-  screenshotLabel: "FocusOn 데스크탑 대시보드 홈 — 집중 달력과 지난 목표",
-  screenshotSrc: "/images/project-focuson-screen.webp",
-  screenshotWidth: 1342,
-  screenshotHeight: 694,
+  summary: "목표 하나만 정하면 포키가 집중을 도와주는 학습 보조 서비스 (macOS 앱 + Chrome 확장)",
+  screenshotLabel: "FocusOn 홈 — 오늘의 목표 설정과 집중 달력 · 지난 목표",
+  screenshotSrc: "/images/project-focuson-home.webp",
+  screenshotWidth: 1313,
+  screenshotHeight: 679,
   service: {
     title: "학습 집중 흐름 분석 서비스",
     description:
-      "사용자가 설정한 학습 목표와 활동 맥락을 연결합니다. 백엔드에서 사용자 설정, 학습 목표와 세션 API를 맡아 데이터 검증과 동시 요청 정합성을 다뤘습니다.",
-    link: { label: "github.com/What-a-move/FocusOn", href: "https://github.com/What-a-move/FocusOn" },
+      "사용자가 설정한 학습 목표와 활동 맥락을 연결합니다. 백엔드에서 사용자 설정, 목표·세션, 리포트·패턴 API를 맡아 데이터 검증과 동시 요청 정합성을 다뤘습니다.",
+    link: { label: "focuson-landing-page.vercel.app", href: "https://focuson-landing-page.vercel.app" },
+    repository: { label: "github.com/What-a-move/FocusOn", href: "https://github.com/What-a-move/FocusOn" },
   },
   period: "2026.09 ~ 진행 중",
   stack: [
     {
       title: "백엔드",
-      items: [{ name: "Java" }, { name: "Spring Boot" }, { name: "Spring Security" }, { name: "Spring Data JPA" }, { name: "PostgreSQL" }],
+      items: [{ name: "Java 25" }, { name: "Spring Boot 4.1" }, { name: "Spring Security" }, { name: "Spring Data JPA" }, { name: "PostgreSQL 17" }],
     },
     { title: "통신 · 개발 도구", items: [{ name: "Flyway" }, { name: "Swagger" }] },
     { title: "인프라", items: [{ name: "Docker" }] },
@@ -188,65 +189,98 @@ const focusOn: CaseStudy = {
     },
     {
       title: "학습 목표 · 세션",
-      items: [
-        "목표 CRUD + 입력값 · 소유권 검증, soft delete",
-        "세션 시작 · 활성 세션 조회, 사용자별 활성 세션 제약",
-        "멱등성 키로 중복 세션 생성 방지",
-      ],
+      items: ["목표 CRUD + 입력값 · 소유권 검증, soft delete", "세션 시작 · 활성 세션 조회, 사용자별 활성 세션 제약", "멱등성 키로 중복 세션 생성 방지"],
     },
     {
       title: "DB · 검증",
+      items: ["PostgreSQL 제약 + Flyway migration 이력 관리", "Swagger 수동 확인, 자동 테스트, 격리 PostgreSQL 동시 요청 검증"],
+    },
+    {
+      title: "세션 진행 · 정리",
       items: [
-        "PostgreSQL 제약 + Flyway migration 이력 관리",
-        "Swagger 수동 확인, 자동 테스트, 격리 PostgreSQL 동시 요청 검증",
+        "멈춤 · 재개 · 연장 · 종료 API",
+        "하트비트로 끊긴 세션 정리",
+        "목표 도달 뒤 대기 구간을 저장하고 리포트 집계에서 제외",
+        "기록 보관 기간 정책 (1년, 판정 근거 90일)",
       ],
     },
+    {
+      title: "리포트 · 패턴",
+      items: ["회차 요약 API: 판정별 시간 · 집중 흐름 · 할 일별 시간", "누적 패턴 API: 잘 집중한 시간대 · 할 일 유형별 집중률", "일간 기록 · 집중 달력 API"],
+    },
+    {
+      title: "학습 노트 · AI 연동",
+      items: ["AI 학습 정리 비동기 처리, 동의 철회 시 중단", "목표 구체화 API", "포키 알림 정책 일부 (팀원과 공동)"],
+    },
+    {
+      title: "배포",
+      items: ["EC2 자동 배포", "배포 전 DB 백업 · 복원 확인"],
+    },
   ],
+  intro: {
+    title: "목표 하나만 정하면 포키가 곁에서 집중을 도와주는 학습 보조 서비스",
+    description: "macOS 앱과 Chrome 확장 프로그램으로 학습 흐름을 살펴보고, 목표에서 벗어나면 캐릭터 ‘포키’가 알려 줍니다.",
+    flow: [
+      { title: "할 일 정하기", detail: "AI가 범위를 정리하고 질문으로 구체화합니다. 한 번에 최대 3개까지 정합니다." },
+      { title: "집중하기", detail: "5분~12시간 중에서 시간을 정합니다. 멈춤·재개·연장을 할 수 있습니다." },
+      { title: "관련성 판단·알림", detail: "활성 앱과 Chrome 페이지가 목표와 관련 있는지 판단해 포키가 알립니다. 강도 3단계, 휴식 제안." },
+      { title: "집중 리포트", detail: "목표 활동·다른 활동·판단 보류·분석 제외 시간을 시간 흐름으로 보여 줍니다." },
+    ],
+    screens: [
+      { src: "/images/project-focuson-flow-scope.webp", width: 1328, height: 864, label: "AI가 할 일의 공부 범위를 정리" },
+      { src: "/images/project-focuson-flow-alert.webp", width: 1328, height: 864, label: "딴짓이 이어지면 포키가 알림" },
+      { src: "/images/project-focuson-flow-report.webp", width: 1328, height: 864, label: "끝나면 활동별 시간을 리포트로" },
+    ],
+    points: [
+      {
+        english: "Record",
+        label: "쌓이는 기록",
+        items: [
+          "학습 노트 — 회차마다 한눈에 보기 · 핵심 개념 · 다음 할 일 정리",
+          "집중 기록 — 날짜별 기록, 시간대·할 일 유형별 패턴",
+          "집중 달력 — 오늘 집중 시간과 연속 일수",
+        ],
+      },
+      {
+        english: "Privacy",
+        label: "개인정보 원칙",
+        items: ["카메라는 동의한 경우에만 기기 안에서 처리합니다. 화면 캡처와 카메라 영상은 저장하지 않고, 분석에서 뺄 앱·사이트를 직접 지정할 수 있습니다."],
+      },
+    ],
+  },
   architecture: {
     description:
-      "FocusOn 시스템 아키텍처: Electron 데스크탑 앱과 Chrome 확장이 AWS EC2(Docker Compose)의 Spring Boot로 요청을 보낸다. Spring Boot는 Python 분석 서버 · PostgreSQL · Redis와 연결되고, 로그인은 Google OAuth로 처리한다.",
+      "FocusOn 시스템 아키텍처: macOS 앱(Electron)과 Chrome 확장이 학교 제공 AWS EC2 한 대의 Docker Compose로 운영되는 Spring Boot에 HTTPS · REST로 요청합니다. Spring Boot는 Python(FastAPI) 분석 서버와 PostgreSQL에 연결되고, 로그인은 Google OAuth 2.0을 씁니다.",
     viewBox: [1000, 540],
-    groups: [{ label: "AWS EC2 · Docker Compose", icon: "aws", at: [230, 40], size: [480, 470] }],
+    groups: [{ label: "AWS EC2 · Docker Compose (학교 제공 1대)", icon: "aws", at: [230, 40], size: [480, 470] }],
     nodes: [
-      { id: "electron", at: [100, 130], icon: "electron", label: "Electron 데스크탑", caption: "세션 제어 · 카메라 분석" },
+      { id: "electron", at: [100, 130], icon: "electron", label: "macOS 앱 (Electron)", caption: "세션 제어 · 카메라 분석" },
       { id: "chrome", at: [100, 340], icon: "chrome", label: "Chrome 확장", caption: "탭 이동 흐름 수집" },
-      { id: "spring", at: [350, 230], icon: "spring", label: "Core 서버 (Spring Boot)", caption: "인증 · 요청 처리" },
-      { id: "python", at: [600, 230], icon: "python", label: "분석 서버 (Python)", caption: "목표 관련성 · 이탈 판단" },
-      { id: "postgresql", at: [370, 420], icon: "postgresql", label: "Main DB (PostgreSQL)" },
-      { id: "redis", at: [590, 420], icon: "redis", label: "Cache (Redis)", caption: "연결 코드 · 분석 캐시" },
+      { id: "spring", at: [360, 230], icon: "spring", label: "Core 서버 (Spring Boot)", caption: "인증 · 요청 처리" },
+      { id: "python", at: [600, 230], icon: "python", label: "분석 서버 (Python)", caption: "화면 분류 · 외부 AI 판정" },
+      { id: "postgresql", at: [360, 420], icon: "postgresql", label: "Main DB (PostgreSQL)" },
       { id: "google", at: [880, 80], icon: "google", label: "Google OAuth", caption: "소셜 로그인" },
     ],
     edges: [
-      { from: "electron", to: "spring" },
-      { from: "chrome", to: "spring", oneWay: true },
-      { from: "spring", to: "python" },
-      { from: "spring", to: "postgresql" },
-      { from: "spring", to: "redis" },
-      { from: "spring", to: "google" },
+      { from: "electron", to: "spring", label: "HTTPS · REST" },
+      { from: "chrome", to: "spring", label: "HTTPS · REST" },
+      { from: "spring", to: "python", label: "HTTP · REST" },
+      { from: "spring", to: "postgresql", label: "JDBC" },
+      { from: "spring", to: "google", label: "OAuth 2.0" },
     ],
     notes: [
+      ["macOS 앱(세션 제어 · 카메라 분석)과 Chrome 확장(이동 흐름 수집)이 ", { strong: "HTTPS · REST" }, "로 Spring Boot에 요청합니다."],
       [
-        "사용자는 ",
-        { strong: "Electron 데스크탑 앱" },
-        "(세션 제어 · 로컬 카메라 분석)과 ",
-        { strong: "Chrome 확장" },
-        "(이동 흐름 수집)을 함께 사용합니다.",
+        "Spring Boot가 인증을 처리하고 ",
+        { strong: "Python(FastAPI) 분석 서버" },
+        "에 판단을 요청합니다. 분석 서버는 E5로 화면을 분류하고, 목표 판정과 학습 정리는 외부 AI를 씁니다. 기록은 PostgreSQL에 저장합니다.",
       ],
+      ["로그인은 ", { strong: "Google OAuth 2.0" }, ", 서버 전체는 학교에서 제공한 AWS EC2 한 대의 Docker Compose로 운영합니다."],
       [
-        "데스크탑은 REST API로, 확장은 수집 데이터로 ",
-        { strong: "Spring Boot" },
-        "에 요청하고, Spring Boot가 사용자 인증과 요청을 처리합니다.",
+        "학교에서 EC2를 한 대만 제공해 서버가 내려가면 DB도 함께 멈춥니다. 데이터는 서버 장애와 따로 지켜야 하므로, 자원이 허락되면 ",
+        { strong: "DB를 별도 환경으로 분리" },
+        "하는 것이 맞다고 봅니다.",
       ],
-      [
-        "Spring Boot는 ",
-        { strong: "Python 분석 서버" },
-        "에 분석을 요청해 목표 관련성 · 이탈을 판단하고, 사용자 정보 · 학습 기록 · AI 분석 결과는 ",
-        { strong: "PostgreSQL" },
-        ", 연결 코드 · 분석 캐시는 ",
-        { strong: "Redis" },
-        "에 둡니다.",
-      ],
-      ["로그인은 ", { strong: "Google OAuth" }, "로 처리하고, 서버 전체는 AWS EC2의 Docker Compose로 운영합니다."],
     ],
   },
   designDecision: {
@@ -324,6 +358,7 @@ const aiTodo: CaseStudy = {
     repository: { label: "github.com/parkjinuk09/ai-todo-assistant", href: "https://github.com/parkjinuk09/ai-todo-assistant" },
   },
   period: "2026.11.15 ~ 11.16",
+  periodNote: "12.29 음성 입력 추가",
   stack: [
     {
       title: "백엔드",
@@ -347,6 +382,7 @@ const aiTodo: CaseStudy = {
         "할 일 · 캘린더 · 월간 기록 · 맥 빠른 추가(⌘⇧D) 기능 범위 기획",
         "외부 AI API를 쓸 수 없게 되자 로컬 모델(Ollama)로 전환 결정",
         "AI 권한을 5개 함수로 제한하고, 계산 · 조회는 코드가 맡도록 원칙 설정",
+        "반복 · 되돌리기 · 검색, 마감 알림, 음성 입력(⌘⇧S) 추가 기획",
       ],
     },
     {
@@ -362,6 +398,30 @@ const aiTodo: CaseStudy = {
       items: ["Claude Code로 구현, 이슈 → PR 단위로 작업 (커밋 17개)"],
     },
   ],
+  intro: {
+    flow: [
+      { title: "말하듯 입력", detail: "“다음주 화요일 7시 발표 준비 추가”처럼 쓰면 비서가 처리합니다." },
+      { title: "할 일 관리", detail: "마감 기준 자동 분류, 반복 · 되돌리기 · 미루기 · 검색을 지원합니다." },
+      { title: "맥에서 빠르게", detail: "⌘⇧D 입력창, ⌘⇧S 음성 입력, 마감 10분 전 알림." },
+      { title: "돌아보기", detail: "캘린더와 월간 기록으로 완료율 · 마감 준수를 확인합니다." },
+    ],
+    screens: [
+      { src: "/images/project-ai-todo-flow-chat.webp", width: 1328, height: 864, label: "말로 할 일을 조회하고 추가" },
+      { src: "/images/project-ai-todo-flow-calendar.webp", width: 1328, height: 864, label: "캘린더로 일정 확인" },
+      { src: "/images/project-ai-todo-flow-month.webp", width: 1328, height: 864, label: "월간 완료율과 AI 회고" },
+    ],
+    points: [
+      {
+        english: "Feature",
+        label: "특징",
+        items: [
+          "외부 AI API 키 없이 내 맥의 로컬 모델(Ollama)로 동작합니다",
+          "남은 할 일을 보고 뭐부터 할지 추천합니다",
+          "PWA로 설치해 Dock에서 앱처럼 실행합니다",
+        ],
+      },
+    ],
+  },
   results: {
     condition: "k6 · 동시 사용자 50명 · 30초 · 할 일 3,000개",
     metrics: [
@@ -386,11 +446,11 @@ const aiTodo: CaseStudy = {
       { id: "redis", at: [840, 420], icon: "redis", label: "Cache (Redis)", caption: "응답 캐시 · 락" },
     ],
     edges: [
-      { from: "react", to: "fastapi" },
-      { from: "mac", to: "fastapi" },
-      { from: "fastapi", to: "ollama" },
-      { from: "fastapi", to: "postgresql" },
-      { from: "fastapi", to: "redis" },
+      { from: "react", to: "fastapi", label: "HTTP(S) · REST" },
+      { from: "mac", to: "fastapi", label: "HTTP(S) · REST" },
+      { from: "fastapi", to: "ollama", label: "HTTP · Ollama API" },
+      { from: "fastapi", to: "postgresql", label: "SQL" },
+      { from: "fastapi", to: "redis", label: "RESP" },
     ],
     notes: [
       [
@@ -499,6 +559,45 @@ const aiTodo: CaseStudy = {
     { strong: "처음부터 AI 호출 부분을 분리해 둔 덕분에" },
     " 설정 3줄만 바꿔 로컬 모델로 전환할 수 있었습니다. 캐시 무효화도 버전 번호를 1 올리는 것만으로 관련 캐시 전체를 한 번에 처리하도록 단순하게 유지했습니다.",
   ],
+  featureDetails: [
+    {
+      title: "음성 입력 — ⌘⇧S를 누르고 말하면 할 일로 등록",
+      description: "어느 앱에서든 단축키 하나로 말하면 비서에게 바로 전달합니다. 추가 비용과 설치 없이 동작하는 것이 목표였습니다.",
+      flow: [
+        { title: "⌘⇧S 입력", detail: "어느 앱에서든 전역 단축키로 입력창을 엽니다." },
+        { title: "실시간 받아쓰기", detail: "말하는 동안 글자가 바로 표시됩니다." },
+        { title: "자동 전송", detail: "1.6초 동안 바뀌지 않으면 말이 끝난 것으로 봅니다." },
+        { title: "비서 처리", detail: "키보드 입력과 같은 /chat 으로 보냅니다." },
+      ],
+      options: [
+        { name: "Web Speech API", reason: "브라우저 안에서만 동작해 맥 앱의 전역 단축키로는 쓸 수 없음" },
+        { name: "Whisper (로컬)", reason: "정확하지만 모델을 따로 설치 · 실행해야 하고, 말하는 동안 글자가 안 보임" },
+        { name: "무료 STT API", reason: "키 관리와 사용량 제한이 있고, 음성이 외부로 나감" },
+        { name: "Apple Speech", reason: "macOS 내장이라 무료 · 설치 없음. 한국어 실시간 부분 결과, 지원되는 맥에서는 기기 안에서 처리", chosen: true },
+      ],
+      lists: [
+        {
+          title: "구현",
+          items: [
+            "Carbon 전역 핫키 두 개(⌘⇧D · ⌘⇧S)를 이벤트 하나로 받고 ID로 구분 — 손쉬운 사용 권한 불필요",
+            "AVAudioEngine → SFSpeechAudioBufferRecognitionRequest 로 실시간 받아쓰기",
+            "8초 동안 아무 말이 없으면 닫고 알림",
+            "남은 할 일 제목을 contextualStrings 로 넘겨 자주 쓰는 단어의 인식을 보정",
+            "듣는 중에 타이핑하면 받아쓰기를 멈추고 고쳐서 전송, Enter 즉시 전송 · Esc 취소",
+          ],
+        },
+        {
+          title: "권한 · 배포",
+          items: [
+            "Info.plist 에 마이크 · 음성 인식 사용 설명 추가 — 없으면 권한을 묻는 순간 앱이 종료됨",
+            "권한을 거절하면 시스템 설정의 어느 메뉴에서 켜는지 알림으로 안내",
+            "ad-hoc 서명으로 다시 빌드하면 권한을 다시 물을 수 있다는 점을 문서화",
+          ],
+        },
+      ],
+      result: "단축키 → 말하기 → 할 일 등록을 한 번에 처리합니다. 추가 비용은 0원이고, 같은 비서 API를 재사용해 백엔드는 바꾸지 않았습니다.",
+    },
+  ],
 };
 
 /**
@@ -538,7 +637,7 @@ const ttlAdvisor: CaseStudy = {
   service: {
     title: "감으로 정하던 캐시 TTL을 실제 로그로 정하는 서비스",
     description:
-      "TTL이 너무 짧으면 히트율이 낮고, 너무 길면 오래된(stale) 데이터를 줍니다. 요청 빈도는 캐시할 가치를, 데이터 변경 주기는 TTL 상한을 정한다는 관점으로, 로그를 TTL 후보 12개(1초 ~ 1일)마다 재생해 히트율 · stale 비율 · 절감 시간 · 메모리를 계산하고 추천합니다. 기획부터 배포 구성까지 혼자 진행했고, 공개 배포는 아직 없어 docker compose 한 번으로 실행합니다.",
+      "TTL이 짧으면 히트율이 낮고, 길면 오래된(stale) 데이터를 줍니다. 로그를 TTL 후보 12개(1초 ~ 1일)마다 다시 재생해 히트율 · stale 비율 · 절감 시간 · 메모리를 계산하고 추천합니다. 공개 배포는 없고 docker compose 한 번으로 실행합니다.",
     link: { label: "github.com/TTL-ADVISOR", href: "https://github.com/TTL-ADVISOR" },
   },
   period: "2026.11.23 ~ 12.16",
@@ -559,7 +658,7 @@ const ttlAdvisor: CaseStudy = {
     },
     {
       title: "프론트엔드",
-      items: [{ name: "React 19" }, { name: "TypeScript" }, { name: "Vite" }, { name: "TanStack Query" }, { name: "SVG 직접 그린 차트" }],
+      items: [{ name: "React 19" }, { name: "TypeScript" }, { name: "Vite" }, { name: "TanStack Query" }],
     },
     {
       title: "테스트 · 인프라",
@@ -598,10 +697,38 @@ const ttlAdvisor: CaseStudy = {
       items: [
         "이슈 단위(백엔드 B1~B18 · 프론트 F1~F9), 마일스톤 M1~M5",
         "dev 통합 브랜치로 스택 PR 16개를 합쳐 검증 후 머지",
-        "Claude Code · Codex로 구현 · 리뷰, 설계 · 규칙 결정과 검증은 직접",
+        "Claude Code · Codex로 구현 · 리뷰, 규칙 결정과 검증은 직접",
       ],
     },
+    {
+      title: "API · 결과 제공",
+      items: ["프로젝트 · 업로드 · 분석 · 정책 API", "분석 결과 조회와 yaml · json 내보내기"],
+    },
   ],
+  intro: {
+    flow: [
+      { title: "로그 업로드", detail: "JSON Lines 액세스 로그를 올리면 비동기로 파싱합니다." },
+      { title: "분석 실행", detail: "TTL 후보 12개(1초~1일)를 재생해 히트율·stale 비율을 계산합니다." },
+      { title: "판정 확인", detail: "CACHE · DONT_CACHE · INSUFFICIENT_DATA 판정과 TTL별 곡선을 봅니다." },
+      { title: "설정 내보내기", detail: "추천 TTL을 yaml · json 파일로 내려받습니다." },
+    ],
+    screens: [
+      { src: "/images/project-ttl-advisor-flow-upload.webp", width: 1328, height: 864, label: "요청 로그를 업로드" },
+      { src: "/images/project-ttl-advisor-flow-result.webp", width: 1328, height: 864, label: "엔드포인트별 추천 TTL 판정" },
+      { src: "/images/project-ttl-advisor-flow-curve.webp", width: 1328, height: 864, label: "TTL별 히트율과 stale 비율" },
+    ],
+    points: [
+      {
+        english: "Rules",
+        label: "추천 원칙",
+        items: [
+          "요청이 100건 미만이면 근거가 부족하다고 보고 TTL을 내놓지 않습니다",
+          "엔드포인트별로 허용할 오래됨 시간(초)을 정책으로 지정할 수 있습니다",
+          "/users/123 같은 경로는 /users/:id로 묶어 분석합니다",
+        ],
+      },
+    ],
+  },
   results: {
     condition: "자체 로그 생성기(loggen)로 만든 로그 · 통합 환경 · v1 머지 기준",
     metrics: [
@@ -625,17 +752,12 @@ const ttlAdvisor: CaseStudy = {
       { id: "oauth", at: [890, 200], icon: "github", label: "OAuth2", caption: "Google · GitHub" },
     ],
     edges: [
-      { from: "browser", to: "nginx" },
-      { from: "nginx", to: "spring" },
-      { from: "spring", to: "mysql" },
-      { from: "spring", to: "oauth" },
+      { from: "browser", to: "nginx", label: "HTTP · REST" },
+      { from: "nginx", to: "spring", label: "HTTP 프록시 /api" },
+      { from: "spring", to: "mysql", label: "JDBC" },
+      { from: "spring", to: "oauth", label: "OAuth 2.0" },
     ],
     notes: [
-      [
-        "프론트와 API가 ",
-        { strong: "nginx 프록시로 같은 도메인" },
-        "이라 JWT 대신 HttpOnly 쿠키 세션을 쓰고, CSRF(쿠키 → 헤더)를 함께 설계했습니다. 로그아웃 · 강제 만료가 세션 삭제 한 번으로 끝납니다.",
-      ],
       [
         "업로드 · 분석처럼 오래 걸리는 작업은 ",
         { strong: "202로 바로 응답" },
@@ -644,15 +766,36 @@ const ttlAdvisor: CaseStudy = {
       [
         "핵심 로직(",
         { strong: "PathNormalizer · TtlSimulator · TtlRecommender · LogAnalyzer" },
-        ")은 DB · 스프링에 의존하지 않는 순수 클래스라 단위 테스트로 따로 검증합니다.",
+        ")은 DB · 스프링 없는 ",
+        { strong: "순수 클래스" },
+        "라 단위 테스트로 따로 검증합니다.",
       ],
       [
-        "프로젝트를 지울 때 수백만 행이 한 트랜잭션에서 연쇄 삭제되지 않도록 ",
-        { strong: "request_log FK에만 CASCADE를 두지 않고" },
-        " 1만 건씩 배치 삭제합니다.",
+        "프로젝트 삭제 시 수백만 행이 한 트랜잭션에서 연쇄 삭제되지 않도록 request_log만 CASCADE 없이 ",
+        { strong: "1만 건씩 배치 삭제" },
+        "합니다.",
       ],
     ],
   },
+  architectureDecisions: [
+    {
+      title: "인증 방식 — JWT 대신 HttpOnly 쿠키 세션",
+      flowLabel: "인증 흐름",
+      flow: [
+        { title: "로그인", lines: ["이메일 · Google · GitHub", "(OAuth 2.0)"] },
+        { title: "세션 생성", lines: ["Spring Session JDBC에 저장", "HttpOnly 쿠키로 전달"], highlighted: true },
+        { title: "요청 검증", lines: ["세션 쿠키 + CSRF 헤더 확인", "소유권 없으면 404"] },
+        { title: "로그아웃 · 강제 만료", lines: ["DB의 세션 행 삭제", "한 번으로 즉시 무효화"] },
+      ],
+      notesLabel: "왜 이렇게 정했나",
+      notes: [
+        "프론트와 API가 nginx 프록시로 같은 도메인이라 쿠키 세션을 그대로 쓸 수 있었습니다.",
+        "JWT는 만료 전까지 서버가 되돌리기 어렵지만, 세션은 행 하나를 지우면 바로 무효화됩니다.",
+        "쿠키 방식은 CSRF에 약하므로, 쿠키로 받은 토큰을 헤더로 다시 보내는 방식을 함께 넣었습니다.",
+        "남의 프로젝트를 요청하면 403 대신 404를 돌려줘 존재 여부도 알 수 없게 했습니다.",
+      ],
+    },
+  ],
   designDecision: {
     title: "설계 결정 — 로그는 한 번만 읽고, 후보 12개를 동시에 재생",
     description:
@@ -662,12 +805,12 @@ const ttlAdvisor: CaseStudy = {
     flow: [
       { title: "후보 12개 동시 재생", lines: ["1초 ~ 1일 후보마다", "캐시 상태를 함께 갱신"], highlighted: true },
       { title: "지연 삭제", lines: ["쓰기로 지운 항목은", "만료 큐에서 꺼낼 때 버림"] },
-      { title: "추천", lines: ["허용 staleness · stale 1% 이하 후보 중", "최대 히트율 90%에 닿는 가장 작은 TTL"] },
+      { title: "추천", lines: ["stale 1% 이하 후보 중 최대 히트율", "90%에 닿는 가장 작은 TTL"] },
     ],
     notes: [
-      "최대 히트율을 전체 후보에서 재면, stale이 커서 쓸 수 없는 긴 TTL이 기준이 돼 추천이 왜곡됩니다. 그래서 먼저 거른 뒤 남은 후보 안에서 기준을 잡습니다.",
-      "검증: 무작위 요청 2,000개를 \"매번 캐시 전체를 훑는 단순 구현\"과 비교하는 테스트, 시드를 고정한 로그 생성기로 만든 정답 시나리오 4개(같은 시드면 같은 출력).",
-      "결과: product-detail CACHE 300초(히트율 71%), cart DONT_CACHE(7%), categories CACHE 6시간(94%), search INSUFFICIENT_DATA — 모두 정답 범위 안.",
+      "최대 히트율을 전체 후보에서 재면 stale이 큰 긴 TTL이 기준이 돼 추천이 틀어집니다. 그래서 먼저 거른 뒤 남은 후보 안에서 기준을 잡습니다.",
+      "검증: 무작위 요청 2,000개를 단순 구현과 결과 비교하는 테스트, 시드를 고정한 정답 시나리오 4개.",
+      "결과: product-detail 300초(71%), cart 캐시 안 함(7%), categories 6시간(94%), search 데이터 부족 — 모두 정답 범위 안.",
     ],
   },
   troubleshooting: [
@@ -726,7 +869,7 @@ const ttlAdvisor: CaseStudy = {
   lesson: [
     "가끔 실패하는 테스트는 운이 아니라 ",
     { strong: "숨은 의존" },
-    "이었습니다. 작업마다 \"문제 → 결정 → 이유 → 결과\"를 작업 로그에 남기고, 테스트한 커밋과 머지한 커밋의 SHA가 같은지까지 확인했습니다.",
+    "이었습니다. 작업마다 \"문제 → 결정 → 이유 → 결과\"를 기록하고, 테스트한 커밋과 머지한 커밋이 같은지까지 확인했습니다.",
   ],
 };
 

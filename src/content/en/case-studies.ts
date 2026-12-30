@@ -157,22 +157,23 @@ const focusOn: CaseStudy = {
   slug: "focuson",
   order: "03",
   name: "FocusOn",
-  summary: "A Chrome extension and desktop dashboard that compares your study goal with what you are browsing to track focus",
-  screenshotLabel: "FocusOn desktop dashboard — focus calendar and past goals",
-  screenshotSrc: "/images/project-focuson-screen.webp",
-  screenshotWidth: 1342,
-  screenshotHeight: 694,
+  summary: "Set one goal and Poki helps you stay focused — a study helper (macOS app + Chrome extension)",
+  screenshotLabel: "FocusOn home — today's goal, focus calendar and past goals",
+  screenshotSrc: "/images/project-focuson-home.webp",
+  screenshotWidth: 1313,
+  screenshotHeight: 679,
   service: {
     title: "Study focus tracking service",
     description:
-      "It links the study goals users set with what they are doing. On the backend I built the user settings, study goal, and session APIs, and handled input checks and consistency under concurrent requests.",
-    link: { label: "github.com/What-a-move/FocusOn", href: "https://github.com/What-a-move/FocusOn" },
+      "It links the study goals users set with what they are doing. On the backend I built the user settings, goal and session, and report and pattern APIs, and handled input checks and consistency under concurrent requests.",
+    link: { label: "focuson-landing-page.vercel.app", href: "https://focuson-landing-page.vercel.app" },
+    repository: { label: "github.com/What-a-move/FocusOn", href: "https://github.com/What-a-move/FocusOn" },
   },
   period: "2026.09 ~ now",
   stack: [
     {
       title: "Backend",
-      items: [{ name: "Java" }, { name: "Spring Boot" }, { name: "Spring Security" }, { name: "Spring Data JPA" }, { name: "PostgreSQL" }],
+      items: [{ name: "Java 25" }, { name: "Spring Boot 4.1" }, { name: "Spring Security" }, { name: "Spring Data JPA" }, { name: "PostgreSQL 17" }],
     },
     { title: "Messaging · tools", items: [{ name: "Flyway" }, { name: "Swagger" }] },
     { title: "Infra", items: [{ name: "Docker" }] },
@@ -193,57 +194,100 @@ const focusOn: CaseStudy = {
     },
     {
       title: "DB · checks",
+      items: ["PostgreSQL constraints + Flyway migration history", "Manual checks in Swagger, automated tests, concurrent-request tests on an isolated PostgreSQL"],
+    },
+    {
+      title: "Running · cleaning up sessions",
       items: [
-        "PostgreSQL constraints + Flyway migration history",
-        "Manual checks in Swagger, automated tests, concurrent-request tests on an isolated PostgreSQL",
+        "Pause, resume, extend, and end APIs",
+        "Clean up dropped sessions with heartbeats",
+        "Save the waiting time after a goal is reached and leave it out of reports",
+        "Record retention policy (1 year, 90 days for judgment evidence)",
       ],
     },
+    {
+      title: "Reports · patterns",
+      items: [
+        "Session summary API: time per verdict, focus flow, time per task",
+        "Pattern API: best focus hours, focus rate per task type",
+        "Daily record and focus calendar APIs",
+      ],
+    },
+    {
+      title: "Study notes · AI",
+      items: ["Async AI study summaries, stopped when consent is withdrawn", "Goal refining API", "Part of Poki's alert policy (with a teammate)"],
+    },
+    {
+      title: "Deploy",
+      items: ["Auto deploy to EC2", "DB backup and restore check before each deploy"],
+    },
   ],
+  intro: {
+    title: "Set one goal, and Poki stays by your side to help you focus",
+    description: "A macOS app and a Chrome extension watch your study flow, and the character ‘Poki’ tells you when you drift away from your goal.",
+    flow: [
+      { title: "Pick a task", detail: "AI organizes the scope and asks questions to make it concrete. Up to 3 tasks at a time." },
+      { title: "Focus", detail: "Choose 5 minutes to 12 hours. You can pause, resume, and extend." },
+      { title: "Check · alert", detail: "Poki checks whether the active app and Chrome page match the goal and alerts you. 3 strength levels, break suggestions." },
+      { title: "Focus report", detail: "Shows time on the goal, other activities, undecided, and excluded time along the timeline." },
+    ],
+    screens: [
+      { src: "/images/project-focuson-flow-scope.webp", width: 1328, height: 864, label: "AI organizes the study scope of a task" },
+      { src: "/images/project-focuson-flow-alert.webp", width: 1328, height: 864, label: "Poki speaks up when you keep drifting" },
+      { src: "/images/project-focuson-flow-report.webp", width: 1328, height: 864, label: "A report of time per activity at the end" },
+    ],
+    points: [
+      {
+        english: "Record",
+        label: "What builds up",
+        items: [
+          "Study notes — an overview, key ideas, and next steps for each session",
+          "Focus records — by date, with patterns by time of day and task type",
+          "Focus calendar — today's focus time and streak",
+        ],
+      },
+      {
+        english: "Privacy",
+        label: "Privacy rules",
+        items: [
+          "The camera is processed on the device, and only with consent. Screen captures and camera video are never stored, and you can choose apps and sites to leave out of analysis.",
+        ],
+      },
+    ],
+  },
   architecture: {
     description:
-      "FocusOn system architecture: an Electron desktop app and a Chrome extension send requests to Spring Boot on AWS EC2 (Docker Compose). Spring Boot connects to a Python analysis server, PostgreSQL, and Redis, and login uses Google OAuth.",
+      "FocusOn system architecture: the macOS app (Electron) and the Chrome extension call Spring Boot over HTTPS · REST. Spring Boot runs with Docker Compose on one AWS EC2 server provided by the school, and connects to a Python (FastAPI) analysis server and PostgreSQL. Login uses Google OAuth 2.0.",
     viewBox: [1000, 540],
-    groups: [{ label: "AWS EC2 · Docker Compose", icon: "aws", at: [230, 40], size: [480, 470] }],
+    groups: [{ label: "AWS EC2 · Docker Compose (1 school server)", icon: "aws", at: [230, 40], size: [480, 470] }],
     nodes: [
-      { id: "electron", at: [100, 130], icon: "electron", label: "Electron desktop", caption: "Session control · camera analysis" },
-      { id: "chrome", at: [100, 340], icon: "chrome", label: "Chrome extension", caption: "Collects tab activity" },
-      { id: "spring", at: [350, 230], icon: "spring", label: "Core server (Spring Boot)", caption: "Auth · requests" },
-      { id: "python", at: [600, 230], icon: "python", label: "Analysis server (Python)", caption: "Goal match · drift check" },
-      { id: "postgresql", at: [370, 420], icon: "postgresql", label: "Main DB (PostgreSQL)" },
-      { id: "redis", at: [590, 420], icon: "redis", label: "Cache (Redis)", caption: "Link codes · analysis cache" },
+      { id: "electron", at: [100, 130], icon: "electron", label: "macOS app (Electron)", caption: "Session control · camera analysis" },
+      { id: "chrome", at: [100, 340], icon: "chrome", label: "Chrome extension", caption: "Collects tab movement" },
+      { id: "spring", at: [360, 230], icon: "spring", label: "Core server (Spring Boot)", caption: "Auth · requests" },
+      { id: "python", at: [600, 230], icon: "python", label: "Analysis server (Python)", caption: "Screen classifying · outside AI" },
+      { id: "postgresql", at: [360, 420], icon: "postgresql", label: "Main DB (PostgreSQL)" },
       { id: "google", at: [880, 80], icon: "google", label: "Google OAuth", caption: "Social login" },
     ],
     edges: [
-      { from: "electron", to: "spring" },
-      { from: "chrome", to: "spring", oneWay: true },
-      { from: "spring", to: "python" },
-      { from: "spring", to: "postgresql" },
-      { from: "spring", to: "redis" },
-      { from: "spring", to: "google" },
+      { from: "electron", to: "spring", label: "HTTPS · REST" },
+      { from: "chrome", to: "spring", label: "HTTPS · REST" },
+      { from: "spring", to: "python", label: "HTTP · REST" },
+      { from: "spring", to: "postgresql", label: "JDBC" },
+      { from: "spring", to: "google", label: "OAuth 2.0" },
     ],
     notes: [
+      ["The macOS app (session control, camera analysis) and the Chrome extension (collects movement) call Spring Boot over ", { strong: "HTTPS · REST" }, "."],
       [
-        "Users use the ",
-        { strong: "Electron desktop app" },
-        " (session control, local camera analysis) together with the ",
-        { strong: "Chrome extension" },
-        " (collects browsing activity).",
+        "Spring Boot handles auth and asks the ",
+        { strong: "Python (FastAPI) analysis server" },
+        " for a judgment. The analysis server classifies screens with E5, and an outside AI judges the goal and writes study summaries. Records are saved in PostgreSQL.",
       ],
+      ["Login uses ", { strong: "Google OAuth 2.0" }, ", and the whole server runs with Docker Compose on one AWS EC2 server from the school."],
       [
-        "The desktop app calls REST APIs and the extension sends collected data to ",
-        { strong: "Spring Boot" },
-        ", which handles auth and requests.",
-      ],
-      [
-        "Spring Boot asks the ",
-        { strong: "Python analysis server" },
-        " to judge goal match and drift. User data, study records, and AI results go to ",
-        { strong: "PostgreSQL" },
-        ", and link codes and analysis cache go to ",
-        { strong: "Redis" },
+        "With only one EC2 server, the DB stops when the server goes down. Data should be protected separately from server failures, so if resources allow, ",
+        { strong: "the DB should move to its own environment" },
         ".",
       ],
-      ["Login uses ", { strong: "Google OAuth" }, ", and the whole server runs with Docker Compose on AWS EC2."],
     ],
   },
   designDecision: {
@@ -328,7 +372,7 @@ const ttlAdvisor: CaseStudy = {
   service: {
     title: "Pick cache TTLs from real logs, not by feel",
     description:
-      "Too short a TTL means few cache hits; too long means old (stale) data. Request frequency shows what is worth caching, and how often data changes sets the upper limit. The service replays the log for 12 TTL options (1 second to 1 day), measures hit rate, stale rate, time saved, and memory, and recommends one. I built everything from planning to deployment setup alone. There is no public deployment yet — one docker compose command runs it.",
+      "Too short a TTL means few cache hits; too long means old (stale) data. The service replays the log for 12 TTL options (1 second to 1 day), measures hit rate, stale rate, time saved, and memory, and recommends one. There is no public deployment — one docker compose command runs it.",
     link: { label: "github.com/TTL-ADVISOR", href: "https://github.com/TTL-ADVISOR" },
   },
   period: "2026.11.23 ~ 12.16",
@@ -349,7 +393,7 @@ const ttlAdvisor: CaseStudy = {
     },
     {
       title: "Frontend",
-      items: [{ name: "React 19" }, { name: "TypeScript" }, { name: "Vite" }, { name: "TanStack Query" }, { name: "Hand-drawn SVG charts" }],
+      items: [{ name: "React 19" }, { name: "TypeScript" }, { name: "Vite" }, { name: "TanStack Query" }],
     },
     {
       title: "Tests · infra",
@@ -388,10 +432,38 @@ const ttlAdvisor: CaseStudy = {
       items: [
         "Issue by issue (backend B1–B18 · frontend F1–F9), milestones M1–M5",
         "Merged 16 stacked PRs through a dev branch after checking them together",
-        "Claude Code · Codex for coding and review; I made the design and rule decisions and the checks",
+        "Claude Code · Codex for coding and review; I made the rule decisions and the checks",
       ],
     },
+    {
+      title: "APIs · results",
+      items: ["Project, upload, analysis, and policy APIs", "Viewing results and yaml · json export"],
+    },
   ],
+  intro: {
+    flow: [
+      { title: "Upload logs", detail: "Upload a JSON Lines access log and it is parsed in the background." },
+      { title: "Run analysis", detail: "Replays 12 TTL options (1 s ~ 1 day) and computes hit rate and stale rate." },
+      { title: "Check verdicts", detail: "See CACHE · DONT_CACHE · INSUFFICIENT_DATA verdicts and the curve per TTL." },
+      { title: "Export settings", detail: "Download the recommended TTLs as a yaml · json file." },
+    ],
+    screens: [
+      { src: "/images/project-ttl-advisor-flow-upload.webp", width: 1328, height: 864, label: "Upload a request log" },
+      { src: "/images/project-ttl-advisor-flow-result.webp", width: 1328, height: 864, label: "Recommended TTL per endpoint" },
+      { src: "/images/project-ttl-advisor-flow-curve.webp", width: 1328, height: 864, label: "Hit rate and stale rate per TTL" },
+    ],
+    points: [
+      {
+        english: "Rules",
+        label: "Recommendation rules",
+        items: [
+          "With fewer than 100 requests there is not enough evidence, so no TTL is given",
+          "Each endpoint can have its own allowed staleness (seconds) as a policy",
+          "Paths like /users/123 are grouped as /users/:id",
+        ],
+      },
+    ],
+  },
   results: {
     condition: "Logs from my own generator (loggen) · integration setup · at the v1 merge",
     metrics: [
@@ -415,17 +487,12 @@ const ttlAdvisor: CaseStudy = {
       { id: "oauth", at: [890, 200], icon: "github", label: "OAuth2", caption: "Google · GitHub" },
     ],
     edges: [
-      { from: "browser", to: "nginx" },
-      { from: "nginx", to: "spring" },
-      { from: "spring", to: "mysql" },
-      { from: "spring", to: "oauth" },
+      { from: "browser", to: "nginx", label: "HTTP · REST" },
+      { from: "nginx", to: "spring", label: "HTTP proxy /api" },
+      { from: "spring", to: "mysql", label: "JDBC" },
+      { from: "spring", to: "oauth", label: "OAuth 2.0" },
     ],
     notes: [
-      [
-        "The frontend and API share ",
-        { strong: "one domain through the nginx proxy" },
-        ", so I used HttpOnly cookie sessions instead of JWT and designed CSRF (cookie → header) with it. Logout and forced expiry are one session delete.",
-      ],
       ["Long jobs like upload and analysis ", { strong: "answer 202 right away" }, ", and the frontend checks the status every second."],
       [
         "The core logic (",
@@ -433,12 +500,31 @@ const ttlAdvisor: CaseStudy = {
         ") is plain classes with no DB or Spring, so unit tests check it on its own.",
       ],
       [
-        "To keep millions of rows from being deleted in one transaction when a project is removed, ",
-        { strong: "only the request_log FK has no CASCADE" },
-        ", and rows are deleted 10,000 at a time.",
+        "To keep millions of rows from being deleted in one transaction when a project is removed, request_log has no CASCADE and is ",
+        { strong: "deleted 10,000 rows at a time" },
+        ".",
       ],
     ],
   },
+  architectureDecisions: [
+    {
+      title: "Auth — HttpOnly cookie sessions instead of JWT",
+      flowLabel: "Auth flow",
+      flow: [
+        { title: "Log in", lines: ["Email · Google · GitHub", "(OAuth 2.0)"] },
+        { title: "Create session", lines: ["Saved in Spring Session JDBC", "sent as an HttpOnly cookie"], highlighted: true },
+        { title: "Check request", lines: ["Session cookie + CSRF header", "404 without ownership"] },
+        { title: "Log out · force expire", lines: ["Delete the session row", "invalid right away"] },
+      ],
+      notesLabel: "Why I chose this",
+      notes: [
+        "The frontend and API share one domain through the nginx proxy, so a cookie session works as is.",
+        "A JWT is hard for the server to take back before it expires; a session is gone as soon as its row is deleted.",
+        "Cookies are weak against CSRF, so the token from the cookie must also be sent back in a header.",
+        "Asking for someone else's project returns 404 instead of 403, so you cannot even tell it exists.",
+      ],
+    },
+  ],
   designDecision: {
     title: "Design decision — read the log once, replay 12 options at the same time",
     description: "Running 12 TTL options on a 1M-line log one by one would read the DB 12 times.",
@@ -447,12 +533,12 @@ const ttlAdvisor: CaseStudy = {
     flow: [
       { title: "Replay 12 options", lines: ["Update the cache state", "for 1 s ~ 1 day together"], highlighted: true },
       { title: "Lazy delete", lines: ["Entries removed by writes are", "dropped when popped from the queue"] },
-      { title: "Recommend", lines: ["Among options within staleness and ≤1% stale,", "the smallest TTL reaching 90% of max hit rate"] },
+      { title: "Recommend", lines: ["Among options with ≤1% stale, the smallest", "TTL reaching 90% of the max hit rate"] },
     ],
     notes: [
       "If the max hit rate came from all options, long TTLs that are too stale to use would set the bar and skew the result. So I filter first and set the bar among what is left.",
-      "Checks: a test that compares 2,000 random requests with a “scan the whole cache every time” simple version, and 4 known-answer scenarios from a seeded log generator (same seed, same output).",
-      "Result: product-detail CACHE 300 s (71% hits), cart DONT_CACHE (7%), categories CACHE 6 h (94%), search INSUFFICIENT_DATA — all within the expected range.",
+      "Checks: a test that compares 2,000 random requests with a simple version, and 4 known-answer scenarios with a fixed seed.",
+      "Result: product-detail 300 s (71%), cart not cached (7%), categories 6 h (94%), search not enough data — all within the expected range.",
     ],
   },
   troubleshooting: [
@@ -511,7 +597,7 @@ const ttlAdvisor: CaseStudy = {
   lesson: [
     "A test that fails now and then is not bad luck — it is a ",
     { strong: "hidden dependency" },
-    ". I wrote “problem → decision → reason → result” in a work log for every task, and even checked that the tested commit and the merged commit had the same SHA.",
+    ". I wrote down “problem → decision → reason → result” for every task, and even checked that the tested commit and the merged commit were the same.",
   ],
 };
 
@@ -533,6 +619,7 @@ const aiTodo: CaseStudy = {
     repository: { label: "github.com/parkjinuk09/ai-todo-assistant", href: "https://github.com/parkjinuk09/ai-todo-assistant" },
   },
   period: "2026.11.15 ~ 11.16",
+  periodNote: "Voice input added 12.29",
   stack: [
     {
       title: "Backend",
@@ -556,6 +643,7 @@ const aiTodo: CaseStudy = {
         "Planned to-dos, calendar, monthly records, and Mac quick add (⌘⇧D)",
         "Switched to a local model (Ollama) when outside AI APIs were no longer an option",
         "Limited the AI to 5 functions; code does the math and lookups",
+        "Planned repeat, undo, search, deadline alerts, and voice input (⌘⇧S)",
       ],
     },
     {
@@ -571,6 +659,30 @@ const aiTodo: CaseStudy = {
       items: ["Built with Claude Code, issue → PR (17 commits)"],
     },
   ],
+  intro: {
+    flow: [
+      { title: "Type as you talk", detail: "Write “add presentation prep next Tuesday at 7” and the assistant handles it." },
+      { title: "Manage to-dos", detail: "Sorted by deadline, with repeat, undo, postpone, and search." },
+      { title: "Quick on the Mac", detail: "⌘⇧D input, ⌘⇧S voice input, an alert 10 minutes before a deadline." },
+      { title: "Look back", detail: "Check completion and deadlines met in the calendar and monthly record." },
+    ],
+    screens: [
+      { src: "/images/project-ai-todo-flow-chat.webp", width: 1328, height: 864, label: "Ask about and add to-dos by talking" },
+      { src: "/images/project-ai-todo-flow-calendar.webp", width: 1328, height: 864, label: "See plans in the calendar" },
+      { src: "/images/project-ai-todo-flow-month.webp", width: 1328, height: 864, label: "Monthly completion rate and AI review" },
+    ],
+    points: [
+      {
+        english: "Feature",
+        label: "Features",
+        items: [
+          "Runs on a local model (Ollama) on my Mac, with no outside AI API key",
+          "Looks at what is left and suggests what to do first",
+          "Installs as a PWA and runs from the Dock like an app",
+        ],
+      },
+    ],
+  },
   results: {
     condition: "k6 · 50 users · 30 s · 3,000 to-dos",
     metrics: [
@@ -595,11 +707,11 @@ const aiTodo: CaseStudy = {
       { id: "redis", at: [840, 420], icon: "redis", label: "Cache (Redis)", caption: "Response cache · locks" },
     ],
     edges: [
-      { from: "react", to: "fastapi" },
-      { from: "mac", to: "fastapi" },
-      { from: "fastapi", to: "ollama" },
-      { from: "fastapi", to: "postgresql" },
-      { from: "fastapi", to: "redis" },
+      { from: "react", to: "fastapi", label: "HTTP(S) · REST" },
+      { from: "mac", to: "fastapi", label: "HTTP(S) · REST" },
+      { from: "fastapi", to: "ollama", label: "HTTP · Ollama API" },
+      { from: "fastapi", to: "postgresql", label: "SQL" },
+      { from: "fastapi", to: "redis", label: "RESP" },
     ],
     notes: [
       [
@@ -691,6 +803,45 @@ const aiTodo: CaseStudy = {
     "When outside AI APIs were no longer an option, ",
     { strong: "keeping the AI calls separate from the start" },
     " let me switch to a local model by changing 3 lines of config. For cache invalidation, I kept it simple: bumping a version number by 1 clears all related caches at once.",
+  ],
+  featureDetails: [
+    {
+      title: "Voice input — press ⌘⇧S, speak, and it becomes a to-do",
+      description: "From any app, one shortcut sends what you say straight to the assistant. The goal was to make it work with no extra cost or install.",
+      flow: [
+        { title: "Press ⌘⇧S", detail: "A global shortcut opens the input from any app." },
+        { title: "Live transcript", detail: "Words appear while you speak." },
+        { title: "Auto send", detail: "If nothing changes for 1.6 seconds, you are done speaking." },
+        { title: "Assistant handles it", detail: "Sent to the same /chat as keyboard input." },
+      ],
+      options: [
+        { name: "Web Speech API", reason: "Works only inside a browser, so it cannot be used with a Mac app's global shortcut" },
+        { name: "Whisper (local)", reason: "Accurate, but the model must be installed and run separately, and no words show while speaking" },
+        { name: "Free STT API", reason: "Needs key management and has usage limits, and the voice leaves the device" },
+        { name: "Apple Speech", reason: "Built into macOS, free with no install. Live partial results in Korean, processed on the device on supported Macs", chosen: true },
+      ],
+      lists: [
+        {
+          title: "Implementation",
+          items: [
+            "Two Carbon global hotkeys (⌘⇧D · ⌘⇧S) come in as one event and are told apart by ID — no Accessibility permission needed",
+            "Live transcript with AVAudioEngine → SFSpeechAudioBufferRecognitionRequest",
+            "Closes with a notice after 8 seconds of silence",
+            "Remaining to-do titles go in as contextualStrings to help recognize common words",
+            "Typing while listening stops the transcript so you can fix and send; Enter sends now, Esc cancels",
+          ],
+        },
+        {
+          title: "Permissions · release",
+          items: [
+            "Microphone and speech recognition descriptions added to Info.plist — without them the app quits when it asks",
+            "If permission is denied, a notice says where to turn it on in System Settings",
+            "Documented that rebuilding with ad-hoc signing may ask for permission again",
+          ],
+        },
+      ],
+      result: "Shortcut → speak → to-do saved, in one go. It costs nothing extra, and it reuses the same assistant API, so the backend did not change.",
+    },
   ],
 };
 
