@@ -12,7 +12,7 @@ export const profile: Profile = {
     steps: [
       { title: "Set the rules", detail: "Architecture · API contract · test criteria" },
       { title: "AI builds", detail: "Code that follows the rules · automated tests" },
-      { title: "I verify", detail: "Code review · API checks · DB consistency" },
+      { title: "I verify", detail: "Test code · Swagger spec checks · k6 load tests" },
     ],
     case: {
       project: "AI Todo Assistant",
@@ -79,6 +79,6 @@ export const profile: Profile = {
   closing: {
     headline:
       "I want to be more than a developer who ships features — I want to reproduce the cause when a service breaks and make the system more stable.",
-    body: "With Spring Boot, I keep working on problems that connect data consistency, concurrency, performance checks, and deployment. I will keep writing code whose design I can explain, with results anyone can check.",
+    body: "With Spring Boot, I am building experience in reproducing and checking data consistency and concurrency problems with tests. I will leave code whose design I can explain, with results anyone can check.",
   },
 };

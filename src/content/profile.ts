@@ -13,7 +13,7 @@ export const profile: Profile = {
     steps: [
       { title: "기준 설계", detail: "아키텍처 · API 계약 · 테스트 기준" },
       { title: "AI 구현", detail: "기준에 따른 구현 · 자동 테스트" },
-      { title: "직접 검증", detail: "코드 리뷰 · API 검증 · DB 정합성" },
+      { title: "직접 검증", detail: "테스트 코드 · Swagger 명세 확인 · k6 부하 테스트" },
     ],
     case: {
       project: "AI Todo Assistant",
@@ -81,6 +81,6 @@ export const profile: Profile = {
   closing: {
     headline:
       "단순히 기능을 만드는 개발자가 아니라, 서비스가 예상대로 동작하지 않을 때 원인을 재현하고 시스템의 안정성을 높일 수 있는 개발자가 되고자 합니다.",
-    body: "Spring Boot를 기반으로 데이터 정합성, 동시성, 성능 검증, 배포·운영까지 연결되는 문제를 계속 경험하고 있습니다. 설계의 이유를 설명할 수 있는 코드와 검증 가능한 결과를 쌓겠습니다.",
+    body: "Spring Boot를 기반으로 데이터 정합성과 동시성 문제를 테스트로 재현하고 검증하는 경험을 쌓고 있습니다. 설계 이유를 설명할 수 있는 코드와 검증 가능한 결과를 남기겠습니다.",
   },
 };

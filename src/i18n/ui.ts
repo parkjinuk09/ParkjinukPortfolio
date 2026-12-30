@@ -83,6 +83,13 @@ const ko = {
     previousScreen: "이전 화면",
     nextScreen: "다음 화면",
     showScreen: (index: number) => `${index}번째 화면 보기`,
+    aboutService: "서비스 소개",
+    usageFlow: "사용 흐름",
+    serviceScreens: "서비스 화면",
+    featureFlow: "동작 흐름",
+    techChoice: "기술 선택",
+    chosen: "선택",
+    result: "결과",
   },
 };
 
@@ -166,6 +173,13 @@ const en: UiText = {
     previousScreen: "Previous screen",
     nextScreen: "Next screen",
     showScreen: (index: number) => `Show screen ${index}`,
+    aboutService: "About the service",
+    usageFlow: "How it is used",
+    serviceScreens: "Service screens",
+    featureFlow: "How it works",
+    techChoice: "Choosing the tech",
+    chosen: "chosen",
+    result: "Result",
   },
 };
 

@@ -96,7 +96,7 @@ export function DesignDecisionBlock({ decision, text }: { decision: DesignDecisi
 
       {decision.flow && (
         <div className="mt-10">
-          <PartLabel>{text.solutionFlow}</PartLabel>
+          <PartLabel>{decision.flowLabel ?? text.solutionFlow}</PartLabel>
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
             {decision.flowInputs && (
               <Reveal className="flex flex-col gap-3 md:w-48 md:shrink-0">
@@ -118,7 +118,7 @@ export function DesignDecisionBlock({ decision, text }: { decision: DesignDecisi
       )}
 
       <Reveal className="mt-10 border-t border-line pt-8">
-        <PartLabel>{text.safeguards}</PartLabel>
+        <PartLabel>{decision.notesLabel ?? text.safeguards}</PartLabel>
         <Notes notes={decision.notes} />
       </Reveal>
     </div>

@@ -29,7 +29,14 @@ describe("ko / en 콘텐츠 짝", () => {
         link: study.service.link.href,
         repository: study.service.repository?.href,
         nodes: study.architecture?.nodes.map((node) => [node.id, node.at, node.icon]),
-        edges: study.architecture?.edges,
+        // 연결선 라벨은 번역되므로(예: HTTP 프록시 / HTTP proxy) 무엇을 잇는지만 비교한다.
+        edges: study.architecture?.edges.map(({ from, to, oneWay }) => ({ from, to, oneWay })),
+        edgeLabelCount: study.architecture?.edges.filter((edge) => edge.label).length,
+        introScreens: study.intro?.screens.map((screen) => [screen.src, screen.width, screen.height]),
+        introFlowCount: study.intro?.flow.length,
+        introPointCount: study.intro?.points.map((point) => [point.english, point.items.length]),
+        architectureDecisionCount: study.architectureDecisions?.length,
+        featureShape: study.featureDetails?.map((feature) => [feature.flow.length, feature.options.map((option) => option.chosen ?? false)]),
         metrics: study.results?.metrics.length,
         troubleshooting: study.troubleshooting.map((item) => item.number),
       }));
